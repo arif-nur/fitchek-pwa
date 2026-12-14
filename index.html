@@ -1,0 +1,3322 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F172A" />
+  <title>Fitchek PWA — Outfit Harian &amp; Preloved Marketplace</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            slatefit: '#0F172A',
+            indigofit: '#6366F1',
+            creamfit: '#FAF9F6',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+
+    body {
+      background-color: #eef1f6;
+      background-image:
+        radial-gradient(at 8% 12%, rgba(99, 102, 241, 0.09) 0px, transparent 48%),
+        radial-gradient(at 92% 88%, rgba(15, 23, 42, 0.08) 0px, transparent 50%);
+      color: #0F172A;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      margin: 0;
+      min-height: 100dvh;
+      font-size: clamp(14px, 1vw, 15px);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Multi-device adaptive stage: full-width mobile, centered tablet, adaptive desktop/widescreen */
+    .device-stage {
+      width: 100%;
+      min-height: 100dvh;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 100%;
+      min-height: 100dvh;
+      background-color: #FAF9F6;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    @media (min-width: 640px) {
+      .device-stage {
+        padding: 16px;
+        align-items: flex-start;
+      }
+      .app-shell {
+        max-width: 720px;
+        min-height: calc(100dvh - 32px);
+        border-radius: 28px;
+        border: 1px solid rgba(15, 23, 42, 0.09);
+        box-shadow: 0 20px 50px rgba(15, 23, 42, 0.1);
+        overflow: clip;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .device-stage {
+        padding: 20px 24px;
+      }
+      .app-shell {
+        max-width: 1320px;
+        border-radius: 30px;
+      }
+    }
+
+    .card-elevated {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.035);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+      color: #FFFFFF;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.2);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-indigo {
+      background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%);
+      color: #FFFFFF;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-indigo:hover {
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.28);
+    }
+
+    .btn-indigo:active {
+      transform: scale(0.97);
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .animate-pop {
+      animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body>
+  <div class="device-stage">
+    <div class="app-shell" id="app">
+      <!-- Top Header & Contextual Bar -->
+      <header class="sticky top-0 z-30 bg-[#FAF9F6]/95 backdrop-blur-md border-b border-slate-200/80 px-3.5 sm:px-6 pt-3 sm:pt-4 pb-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <!-- Brand & PWA Status -->
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#0F172A] text-white flex items-center justify-center shadow-sm shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 7a2 2 0 1 0-2-2" />
+                <path d="M12 7v2" />
+                <path d="M3.5 17.5 12 9.5l8.5 8a1.5 1.5 0 0 1-1 2.5h-15a1.5 1.5 0 0 1-1-2.5Z" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-extrabold text-[clamp(1rem,1.6vw,1.25rem)] tracking-tight text-[#0F172A]">Fitchek</span>
+                <span id="pwaInstalledBadge" class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-indigo-50 text-[#6366F1] border border-indigo-100">
+                  PWA Ready
+                </span>
+                <span id="viewportTierBadge" class="hidden sm:inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600"></span>
+              </div>
+              <p class="text-[11px] sm:text-xs text-slate-500 leading-tight truncate">Daily fitchek, preloved set &amp; marketplace antar-user</p>
+            </div>
+          </div>
+
+          <!-- Header Actions: Offline, Cart, Auth, Install -->
+          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 flex-wrap">
+            <button
+              id="offlineToggleBtn"
+              type="button"
+              title="Simulasikan mode offline / online"
+              class="px-2.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold border transition flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border-emerald-200"
+            >
+              <span id="offlineDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span id="offlineText">Online</span>
+            </button>
+
+            <button
+              id="cartOpenBtn"
+              type="button"
+              class="px-2.5 py-1.5 rounded-full text-[11px] sm:text-xs font-bold bg-white text-slate-800 border border-slate-200 hover:bg-slate-50 transition flex items-center gap-1"
+            >
+              <span>🛒</span>
+              <span id="cartCountBadge">0</span>
+            </button>
+
+            <button
+              id="authHeaderBtn"
+              type="button"
+              class="px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-bold bg-indigo-50 text-[#6366F1] border border-indigo-100 hover:bg-indigo-100 transition flex items-center gap-1.5 max-w-[155px] truncate"
+            >
+              <span id="authHeaderLabel">Masuk / Akun</span>
+            </button>
+
+            <button
+              id="installModalBtn"
+              type="button"
+              class="px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold bg-[#0F172A] text-white hover:bg-slate-800 transition flex items-center gap-1 shadow-xs"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3v12" />
+                <path d="m7 10 5 5 5-5" />
+                <path d="M5 21h14" />
+              </svg>
+              <span id="installBtnText">Install</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Weather, Vibe & Active Session Strip -->
+        <div class="mt-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white border border-slate-200/90 rounded-2xl px-3 py-2">
+          <div id="weatherSummary" class="flex items-center gap-2 text-xs sm:text-[13px] font-medium text-slate-700 min-w-0 truncate"></div>
+          <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+            <span id="sessionRolePill" class="text-[11px] font-semibold text-slate-500 truncate"></span>
+            <button
+              id="openLocationBtn"
+              type="button"
+              class="shrink-0 text-[11px] sm:text-xs font-semibold text-[#6366F1] bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-xl transition flex items-center gap-1"
+            >
+              <span>📍</span>
+              <span>Lokasi &amp; Cuaca</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Desktop Sidebar + Main Content Workspace -->
+      <div class="flex-1 flex flex-col lg:flex-row min-h-0">
+        <!-- Left Navigation Rail (Desktop / Widescreen >= 1024px) -->
+        <aside class="hidden lg:flex lg:flex-col lg:justify-between lg:w-64 shrink-0 border-r border-slate-200/80 bg-white/75 p-4">
+          <div class="space-y-1.5">
+            <div class="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Outfit &amp; Lemari</div>
+            <button data-tab="home" class="sidebar-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition text-[#6366F1] bg-indigo-50">
+              <span>🏠</span>
+              <span>Beranda Fitchek</span>
+            </button>
+            <button data-tab="wardrobe" class="sidebar-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition text-slate-600 hover:bg-slate-100">
+              <span>👕</span>
+              <span>Lemari Digital</span>
+            </button>
+            <button data-tab="builder" class="sidebar-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition text-slate-600 hover:bg-slate-100">
+              <span>🎨</span>
+              <span>Fit Builder &amp; Set</span>
+            </button>
+            <button data-tab="calendar" class="sidebar-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition text-slate-600 hover:bg-slate-100">
+              <span>📅</span>
+              <span>Kalender &amp; Packing</span>
+            </button>
+
+            <div class="px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Jual-Beli &amp; Akun</div>
+            <button data-tab="marketplace" class="sidebar-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition text-slate-600 hover:bg-slate-100">
+              <span class="flex items-center gap-3"><span>🛍️</span><span>Marketplace</span></span>
+              <span id="sidebarMarketCount" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-[#6366F1]">0</span>
+            </button>
+            <button data-tab="orders" class="sidebar-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition text-slate-600 hover:bg-slate-100">
+              <span>📦</span>
+              <span>Pesanan &amp; Chat</span>
+            </button>
+
+            <div id="adminNavSection" class="pt-2">
+              <button data-tab="admin" class="sidebar-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition text-slate-600 hover:bg-slate-100">
+                <span class="flex items-center gap-3"><span>🛡️</span><span>Panel Admin</span></span>
+                <span id="adminRoleBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">Admin</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-2.5 pt-4">
+            <div id="sidebarProfileBox" class="bg-[#FAF9F6] border border-slate-200/80 rounded-2xl p-3 space-y-1.5">
+              <!-- Populated dynamically -->
+            </div>
+            <button id="sidebarAddItemBtn" type="button" class="btn-indigo w-full py-2.5 rounded-xl text-xs font-bold">
+              + Foto / Tambah Baju
+            </button>
+          </div>
+        </aside>
+
+        <!-- Main Scrollable View Container -->
+        <main id="mainContent" class="flex-1 min-w-0 px-3.5 sm:px-6 lg:px-7 pt-4 sm:pt-5 pb-28 lg:pb-8 space-y-4 sm:space-y-5">
+          <!-- Dynamic view rendered by JavaScript -->
+        </main>
+      </div>
+
+      <!-- Floating Quick Action: + Foto Baju (Mobile & Tablet) -->
+      <button
+        id="quickAddFab"
+        type="button"
+        class="lg:hidden fixed bottom-20 right-4 sm:right-6 z-30 flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-[#6366F1] hover:bg-[#4F46E5] text-white text-xs font-bold shadow-lg shadow-indigo-500/30 transition active:scale-95"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 5v14" />
+          <path d="M5 12h14" />
+        </svg>
+        <span>Foto Baju</span>
+      </button>
+
+      <!-- Bottom Navigation Bar (Mobile & Tablet < 1024px) -->
+      <nav
+        aria-label="Navigasi utama"
+        class="lg:hidden sticky bottom-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/90 px-1.5 sm:px-4 py-1.5 grid grid-cols-6 gap-0.5 sm:gap-1"
+      >
+        <button data-tab="home" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] sm:text-[11px] font-bold transition text-[#6366F1] bg-indigo-50">
+          <span class="text-base leading-none mb-0.5">🏠</span>
+          <span class="truncate max-w-full">Beranda</span>
+        </button>
+        <button data-tab="wardrobe" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] sm:text-[11px] font-medium transition text-slate-500 hover:text-slate-800">
+          <span class="text-base leading-none mb-0.5">👕</span>
+          <span class="truncate max-w-full">Lemari</span>
+        </button>
+        <button data-tab="builder" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] sm:text-[11px] font-medium transition text-slate-500 hover:text-slate-800">
+          <span class="text-base leading-none mb-0.5">🎨</span>
+          <span class="truncate max-w-full">Builder</span>
+        </button>
+        <button data-tab="marketplace" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] sm:text-[11px] font-medium transition text-slate-500 hover:text-slate-800">
+          <span class="text-base leading-none mb-0.5">🛍️</span>
+          <span class="truncate max-w-full">Pasar</span>
+        </button>
+        <button data-tab="calendar" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] sm:text-[11px] font-medium transition text-slate-500 hover:text-slate-800">
+          <span class="text-base leading-none mb-0.5">📅</span>
+          <span class="truncate max-w-full">Jadwal</span>
+        </button>
+        <button data-tab="admin" class="nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] sm:text-[11px] font-medium transition text-slate-500 hover:text-slate-800">
+          <span class="text-base leading-none mb-0.5">🛡️</span>
+          <span class="truncate max-w-full">Admin</span>
+        </button>
+      </nav>
+
+      <!-- Modal Backdrop & Container -->
+      <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div id="modalSheet" class="w-full max-w-[460px] sm:max-w-[560px] max-h-[90vh] overflow-y-auto bg-white rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl animate-pop"></div>
+      </div>
+
+      <!-- Toast Notification -->
+      <div id="toastBanner" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-[#0F172A] text-white text-xs font-semibold shadow-xl flex items-center gap-2 max-w-[92%]">
+        <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
+        <span id="toastMessage">Tersimpan</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Fitchek PWA Full Interactive Prototype
+     * Includes:
+     * - User & Admin auth simulation (1-click Demo User & Demo Admin + Email/Password login/register)
+     * - Smart Wardrobe with client-side image compression + "Jual Item Ini"
+     * - Outfit Builder with per-slot lock, randomize, Smart Fit Score, Lookbook, "Jual 1 Set Fit Ini", & "Lengkapi Fit Ini"
+     * - Peer-to-Peer Marketplace (single item & set outfit), Chat/Nawar modal, Cart & Checkout escrow flow, Orders/Chats tab
+     * - Fit Calendar + Capsule Packing
+     * - Admin Panel (metrics, listing moderation, escrow/order management)
+     * - PWA Manifest & Service Worker simulation + Offline toggle + LocalStorage persistence
+     */
+
+    const STORAGE_KEY = 'fitchek_pwa_full_v1';
+    const WEATHER_CACHE_KEY = 'fitchek_weather_cache_v1';
+    const CATEGORIES = ['Atasan', 'Bawahan', 'Outer', 'Sepatu', 'Aksesoris'];
+
+    const COLOR_PALETTES = {
+      Putih: { hex: '#F8FAFC', border: '#CBD5E1', family: 'neutral' },
+      Hitam: { hex: '#1E293B', border: '#0F172A', family: 'neutral' },
+      Cream: { hex: '#F5EFE6', border: '#D6C7B2', family: 'neutral' },
+      Olive: { hex: '#556B2F', border: '#3F5121', family: 'earth' },
+      Denim: { hex: '#3B6998', border: '#2A4D72', family: 'cool' },
+      Coklat: { hex: '#8B5A2B', border: '#6B421C', family: 'earth' },
+      Sage: { hex: '#87A98C', border: '#66876B', family: 'cool' },
+      Burgundy: { hex: '#7C2D36', border: '#5A1D24', family: 'warm' },
+    };
+
+    /**
+     * Location presets with coordinates & realistic climate profiles
+     * Used for live Open-Meteo fetch when online and immediate fallback when offline/API error.
+     */
+    const LOCATION_PRESETS = [
+      {
+        id: 'cilacap-sidanegara',
+        city: 'Sidanegara, Cilacap',
+        region: 'Jawa Tengah',
+        lat: -7.7269,
+        lon: 109.0154,
+        tempC: 29,
+        feelsLikeC: 32,
+        humidity: 78,
+        rainProb: 25,
+        rainMm: 0,
+        condition: 'Angin Pesisir Cerah',
+        icon: '🌊',
+        vibe: 'Kampus & Hangout',
+        source: 'Profil Iklim Lokal',
+      },
+      {
+        id: 'jakarta',
+        city: 'Jakarta Selatan',
+        region: 'DKI Jakarta',
+        lat: -6.2615,
+        lon: 106.8106,
+        tempC: 32,
+        feelsLikeC: 36,
+        humidity: 72,
+        rainProb: 20,
+        rainMm: 0,
+        condition: 'Cerah Terik',
+        icon: '☀️',
+        vibe: 'Kampus & Hangout',
+        source: 'Profil Iklim Lokal',
+      },
+      {
+        id: 'bandung',
+        city: 'Bandung',
+        region: 'Jawa Barat',
+        lat: -6.9175,
+        lon: 107.6191,
+        tempC: 22,
+        feelsLikeC: 22,
+        humidity: 84,
+        rainProb: 65,
+        rainMm: 1.2,
+        condition: 'Gerimis Sejuk',
+        icon: '🌧️',
+        vibe: 'Ngantor Santai',
+        source: 'Profil Iklim Lokal',
+      },
+      {
+        id: 'surabaya',
+        city: 'Surabaya',
+        region: 'Jawa Timur',
+        lat: -7.2575,
+        lon: 112.7521,
+        tempC: 33,
+        feelsLikeC: 37,
+        humidity: 68,
+        rainProb: 15,
+        rainMm: 0,
+        condition: 'Panas Cerah',
+        icon: '🌞',
+        vibe: 'Kampus & Hangout',
+        source: 'Profil Iklim Lokal',
+      },
+      {
+        id: 'yogyakarta',
+        city: 'Yogyakarta',
+        region: 'DI Yogyakarta',
+        lat: -7.7956,
+        lon: 110.3695,
+        tempC: 27,
+        feelsLikeC: 30,
+        humidity: 76,
+        rainProb: 35,
+        rainMm: 0,
+        condition: 'Berawan Hangat',
+        icon: '⛅',
+        vibe: 'Smart Casual & Date',
+        source: 'Profil Iklim Lokal',
+      },
+      {
+        id: 'denpasar',
+        city: 'Denpasar, Bali',
+        region: 'Bali',
+        lat: -8.6705,
+        lon: 115.2126,
+        tempC: 30,
+        feelsLikeC: 34,
+        humidity: 75,
+        rainProb: 30,
+        rainMm: 0,
+        condition: 'Cerah Berangin',
+        icon: '🌴',
+        vibe: 'Kampus & Hangout',
+        source: 'Profil Iklim Lokal',
+      },
+      {
+        id: 'malang',
+        city: 'Malang',
+        region: 'Jawa Timur',
+        lat: -7.9666,
+        lon: 112.6326,
+        tempC: 21,
+        feelsLikeC: 21,
+        humidity: 85,
+        rainProb: 55,
+        rainMm: 0.6,
+        condition: 'Sejuk Berawan',
+        icon: '🌫️',
+        vibe: 'Ngantor Santai',
+        source: 'Profil Iklim Lokal',
+      },
+      {
+        id: 'medan',
+        city: 'Medan',
+        region: 'Sumatera Utara',
+        lat: 3.5952,
+        lon: 98.6722,
+        tempC: 31,
+        feelsLikeC: 35,
+        humidity: 79,
+        rainProb: 45,
+        rainMm: 0.4,
+        condition: 'Hangat Lembap',
+        icon: '🌦️',
+        vibe: 'Ngantor Santai',
+        source: 'Profil Iklim Lokal',
+      },
+    ];
+
+    function buildWeatherRecord(baseLoc, overrides = {}) {
+      const tempC = typeof overrides.tempC === 'number' ? Math.round(overrides.tempC) : baseLoc.tempC;
+      const feelsLikeC = typeof overrides.feelsLikeC === 'number' ? Math.round(overrides.feelsLikeC) : tempC + (tempC >= 29 ? 3 : 0);
+      const humidity = typeof overrides.humidity === 'number' ? Math.round(overrides.humidity) : baseLoc.humidity;
+      const rainProb = typeof overrides.rainProb === 'number' ? Math.round(overrides.rainProb) : baseLoc.rainProb;
+      const rainMm = typeof overrides.rainMm === 'number' ? overrides.rainMm : baseLoc.rainMm || 0;
+      const condition = overrides.condition || baseLoc.condition;
+      const icon = overrides.icon || baseLoc.icon;
+      const source = overrides.source || baseLoc.source;
+      const updatedAt = overrides.updatedAt || new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+      const isHot = tempC >= 30 || feelsLikeC >= 33;
+      const isCool = tempC <= 23;
+      const isRainy = rainProb >= 50 || rainMm > 0.2 || /hujan|gerimis/i.test(condition);
+
+      let vibe = baseLoc.vibe || 'Kampus & Hangout';
+      let tip = 'Pilih bahan breathable dan sesuaikan layer dengan aktivitasmu hari ini.';
+      if (isRainy) {
+        vibe = 'Siap Hujan & Aktivitas';
+        tip = `Peluang hujan ${rainProb}% (${tempC}°C) — pakai bahan cepat kering/outer ringan & bawa payung/tas tahan air.`;
+      } else if (isHot) {
+        vibe = 'Adem & Anti-Gerah';
+        tip = `Suhu ${tempC}°C (terasa ${feelsLikeC}°C, lembap ${humidity}%) — pilih katun/linen tipis & hindari outer tebal.`;
+      } else if (isCool) {
+        vibe = 'Layering Sejuk';
+        tip = `Udara sejuk ${tempC}°C (lembap ${humidity}%) — kemeja, knit ringan, atau outer nyaman dipakai.`;
+      }
+
+      return {
+        id: baseLoc.id,
+        city: overrides.city || baseLoc.city,
+        region: overrides.region || baseLoc.region || '',
+        lat: baseLoc.lat,
+        lon: baseLoc.lon,
+        tempC,
+        feelsLikeC,
+        humidity,
+        rainProb,
+        rainMm,
+        condition,
+        icon,
+        vibe,
+        tip,
+        isHot,
+        isCool,
+        isRainy,
+        source,
+        updatedAt,
+      };
+    }
+
+    function mapWmoWeatherCode(code, rainMm = 0) {
+      if (rainMm > 0.5 || [61, 63, 65, 80, 81, 82, 95, 96, 99].includes(code)) {
+        return { condition: code >= 95 ? 'Hujan Petir' : 'Hujan', icon: '🌧️' };
+      }
+      if ([51, 53, 55, 56, 57].includes(code)) {
+        return { condition: 'Gerimis', icon: '🌦️' };
+      }
+      if ([45, 48].includes(code)) {
+        return { condition: 'Berkabut', icon: '🌫️' };
+      }
+      if ([1, 2, 3].includes(code)) {
+        return { condition: code === 1 ? 'Cerah Berawan' : 'Berawan', icon: '⛅' };
+      }
+      return { condition: 'Cerah', icon: '☀️' };
+    }
+
+    function loadWeatherCache() {
+      try {
+        return JSON.parse(localStorage.getItem(WEATHER_CACHE_KEY) || '{}');
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveWeatherToCache(weatherObj) {
+      try {
+        const cache = loadWeatherCache();
+        cache[weatherObj.id] = weatherObj;
+        cache._latest = weatherObj;
+        localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify(cache));
+      } catch (_) {}
+    }
+
+    function getActiveWeather() {
+      const loc = state.location || LOCATION_PRESETS[0];
+      const cache = loadWeatherCache();
+      const cached = cache[loc.id];
+
+      if (state.isOffline) {
+        if (cached) {
+          return { ...cached, source: `Cache Offline (${cached.updatedAt || 'Tersimpan'})` };
+        }
+        return buildWeatherRecord(loc, { source: 'Profil Iklim Lokal (Offline)' });
+      }
+
+      if (cached && cached.source && cached.source.startsWith('Live Open-Meteo')) {
+        return cached;
+      }
+
+      return buildWeatherRecord(loc, { source: cached ? cached.source : loc.source || 'Profil Iklim Lokal' });
+    }
+
+    async function fetchLiveWeatherForLocation(locMeta, triggerRender = true) {
+      state.location = {
+        id: locMeta.id,
+        city: locMeta.city,
+        region: locMeta.region || '',
+        lat: locMeta.lat,
+        lon: locMeta.lon,
+      };
+      saveState();
+
+      if (state.isOffline) {
+        const offlineRec = getActiveWeather();
+        saveWeatherToCache(offlineRec);
+        if (triggerRender) renderCurrentView();
+        showToast(`Mode Offline: memakai data cuaca tersimpan untuk ${locMeta.city}`);
+        return offlineRec;
+      }
+
+      const fallbackRec = buildWeatherRecord(locMeta, { source: 'Profil Iklim Lokal (Fallback)' });
+
+      try {
+        const url =
+          `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(locMeta.lat)}` +
+          `&longitude=${encodeURIComponent(locMeta.lon)}` +
+          `&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code` +
+          `&hourly=precipitation_probability&forecast_days=1&timezone=auto`;
+
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const cur = data.current || {};
+        const hourlyProbs = data.hourly?.precipitation_probability || [];
+        const currentHourIdx = new Date().getHours();
+        const rainProb =
+          typeof hourlyProbs[currentHourIdx] === 'number'
+            ? hourlyProbs[currentHourIdx]
+            : cur.precipitation > 0
+              ? 75
+              : 20;
+        const rainMm = typeof cur.precipitation === 'number' ? cur.precipitation : 0;
+        const mapped = mapWmoWeatherCode(cur.weather_code, rainMm);
+
+        const liveRec = buildWeatherRecord(locMeta, {
+          tempC: typeof cur.temperature_2m === 'number' ? cur.temperature_2m : locMeta.tempC,
+          feelsLikeC: typeof cur.apparent_temperature === 'number' ? cur.apparent_temperature : undefined,
+          humidity: typeof cur.relative_humidity_2m === 'number' ? cur.relative_humidity_2m : locMeta.humidity,
+          rainProb,
+          rainMm,
+          condition: mapped.condition,
+          icon: mapped.icon,
+          source: 'Live Open-Meteo',
+          updatedAt: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+        });
+
+        saveWeatherToCache(liveRec);
+        if (triggerRender) renderCurrentView();
+        return liveRec;
+      } catch (err) {
+        console.warn('Open-Meteo fallback:', err);
+        saveWeatherToCache(fallbackRec);
+        if (triggerRender) renderCurrentView();
+        return fallbackRec;
+      }
+    }
+
+    async function searchCityLocations(queryText) {
+      const q = queryText.trim();
+      if (!q) return [];
+      const localMatches = LOCATION_PRESETS.filter(
+        (p) => p.city.toLowerCase().includes(q.toLowerCase()) || p.region.toLowerCase().includes(q.toLowerCase())
+      );
+      if (state.isOffline) return localMatches;
+
+      try {
+        const res = await fetch(
+          `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=id&format=json`
+        );
+        if (!res.ok) return localMatches;
+        const json = await res.json();
+        const results = (json.results || []).map((r, idx) => ({
+          id: `geo-${r.id || idx}-${String(r.name).toLowerCase().replace(/\W+/g, '-')}`,
+          city: r.admin2 ? `${r.name}, ${r.admin2}` : r.name,
+          region: r.admin1 || r.country || 'Indonesia',
+          lat: r.latitude,
+          lon: r.longitude,
+          tempC: 29,
+          feelsLikeC: 32,
+          humidity: 76,
+          rainProb: 25,
+          rainMm: 0,
+          condition: 'Cerah Berawan',
+          icon: '📍',
+          vibe: 'Kampus & Hangout',
+          source: 'Live Open-Meteo',
+        }));
+        return results.length > 0 ? results : localMatches;
+      } catch (_) {
+        return localMatches;
+      }
+    }
+
+    async function useBrowserGeolocation() {
+      if (state.isOffline) {
+        const current = getActiveWeather();
+        showToast(`Mode Offline: memakai lokasi & cuaca tersimpan (${current.city})`);
+        return;
+      }
+
+      if (!('geolocation' in navigator)) {
+        showToast('Browser tidak mendukung GPS—pilih kota secara manual ya');
+        return;
+      }
+
+      showToast('Mendeteksi lokasi GPS...');
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = Number(pos.coords.latitude.toFixed(4));
+          const lon = Number(pos.coords.longitude.toFixed(4));
+          let resolvedCity = `Lokasi GPS (${lat}, ${lon})`;
+          let resolvedRegion = 'Koordinat Terdeteksi';
+
+          try {
+            const geoRes = await fetch(
+              `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=10&addressdetails=1`
+            );
+            if (geoRes.ok) {
+              const geoData = await geoRes.json();
+              const addr = geoData.address || {};
+              const locality = addr.suburb || addr.village || addr.town || addr.city || addr.county || '';
+              const regency = addr.city || addr.county || addr.state || '';
+              if (locality && regency && locality !== regency) {
+                resolvedCity = `${locality}, ${regency}`;
+              } else if (locality || regency) {
+                resolvedCity = locality || regency;
+              }
+              resolvedRegion = addr.state || addr.country || 'GPS';
+            }
+          } catch (_) {
+            // Keep coordinate fallback name cleanly
+          }
+
+          const gpsLoc = {
+            id: `gps-${lat}-${lon}`,
+            city: resolvedCity,
+            region: resolvedRegion,
+            lat,
+            lon,
+            tempC: 29,
+            feelsLikeC: 32,
+            humidity: 77,
+            rainProb: 25,
+            rainMm: 0,
+            condition: 'Cerah',
+            icon: '📍',
+            vibe: 'Kampus & Hangout',
+            source: 'Live Open-Meteo (GPS)',
+          };
+
+          const rec = await fetchLiveWeatherForLocation(gpsLoc, true);
+          closeModal();
+          showToast(`Cuaca diperbarui untuk ${rec.city} (${rec.tempC}°C)`);
+        },
+        () => {
+          showToast('Izin GPS ditolak/tidak tersedia—silakan pilih kota');
+        },
+        { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 }
+      );
+    }
+
+    function getTodayISO() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    function getOffsetISO(offsetDays) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return d.toISOString().split('T')[0];
+    }
+
+    function formatIndoDate(isoStr) {
+      const d = new Date(isoStr + 'T00:00:00');
+      return d.toLocaleDateString('id-ID', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+      });
+    }
+
+    function formatRupiah(num) {
+      return 'Rp' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    const DEMO_ACCOUNTS = [
+      {
+        id: 'u-raka',
+        name: 'Raka Pratama',
+        username: '@rakafit',
+        email: 'raka@fitchek.id',
+        role: 'user',
+        vibe: 'Kampus & Hangout',
+        city: 'Sidanegara, Cilacap',
+      },
+      {
+        id: 'u-nadia',
+        name: 'Nadia Admin',
+        username: '@nadia_admin',
+        email: 'admin@fitchek.id',
+        role: 'admin',
+        vibe: 'Smart Casual',
+        city: 'Jakarta Selatan',
+      },
+    ];
+
+    const DEFAULT_WARDROBE = [
+      {
+        id: 'item-1',
+        ownerId: 'u-raka',
+        name: 'Kaos Polos Katun Combed 24s',
+        category: 'Atasan',
+        color: 'Putih',
+        fabric: 'Katun',
+        size: 'L',
+        condition: 'Like New',
+        vibe: 'Kampus & Hangout',
+        wearCount: 7,
+        favorite: true,
+        forSale: false,
+        photoUrl: '',
+      },
+      {
+        id: 'item-2',
+        ownerId: 'u-raka',
+        name: 'Kemeja Oxford Lengan Pendek',
+        category: 'Atasan',
+        color: 'Cream',
+        fabric: 'Katun Oxford',
+        size: 'L',
+        condition: 'Good Condition',
+        vibe: 'Ngantor Santai',
+        wearCount: 5,
+        favorite: false,
+        forSale: false,
+        photoUrl: '',
+      },
+      {
+        id: 'item-4',
+        ownerId: 'u-raka',
+        name: 'Celana Straight Denim Wash',
+        category: 'Bawahan',
+        color: 'Denim',
+        fabric: 'Denim 12oz',
+        size: '31',
+        condition: 'Good Condition',
+        vibe: 'Kampus & Hangout',
+        wearCount: 9,
+        favorite: true,
+        forSale: false,
+        photoUrl: '',
+      },
+      {
+        id: 'item-5',
+        ownerId: 'u-raka',
+        name: 'Celana Chino Slim-Relaxed',
+        category: 'Bawahan',
+        color: 'Coklat',
+        fabric: 'Katun Twill',
+        size: '31',
+        condition: 'Like New',
+        vibe: 'Ngantor Santai',
+        wearCount: 4,
+        favorite: false,
+        forSale: false,
+        photoUrl: '',
+      },
+      {
+        id: 'item-7',
+        ownerId: 'u-raka',
+        name: 'Jaket Overshirt Utility Tipis',
+        category: 'Outer',
+        color: 'Olive',
+        fabric: 'Katun Ripstop',
+        size: 'L',
+        condition: 'Like New',
+        vibe: 'Kampus & Hangout',
+        wearCount: 3,
+        favorite: true,
+        forSale: false,
+        photoUrl: '',
+      },
+      {
+        id: 'item-8',
+        ownerId: 'u-raka',
+        name: 'Kardigan Knit Rajut Halus',
+        category: 'Outer',
+        color: 'Sage',
+        fabric: 'Knit Katun',
+        size: 'L',
+        condition: 'Good Condition',
+        vibe: 'Ngantor Santai',
+        wearCount: 2,
+        favorite: false,
+        forSale: false,
+        photoUrl: '',
+      },
+      {
+        id: 'item-9',
+        ownerId: 'u-raka',
+        name: 'Sneakers Retro Low Cream',
+        category: 'Sepatu',
+        color: 'Cream',
+        fabric: 'Leather & Mesh',
+        size: '42',
+        condition: 'Good Condition',
+        vibe: 'Kampus & Hangout',
+        wearCount: 8,
+        favorite: true,
+        forSale: false,
+        photoUrl: '',
+      },
+      {
+        id: 'item-10',
+        ownerId: 'u-raka',
+        name: 'Loafers Kulit Minimalis',
+        category: 'Sepatu',
+        color: 'Hitam',
+        fabric: 'Kulit Sintetis',
+        size: '42',
+        condition: 'Like New',
+        vibe: 'Ngantor Santai',
+        wearCount: 3,
+        favorite: false,
+        forSale: false,
+        photoUrl: '',
+      },
+      {
+        id: 'item-11',
+        ownerId: 'u-raka',
+        name: 'Topi Baseball Cap Katun',
+        category: 'Aksesoris',
+        color: 'Cream',
+        fabric: 'Katun',
+        size: 'All Size',
+        condition: 'Like New',
+        vibe: 'Kampus & Hangout',
+        wearCount: 6,
+        favorite: false,
+        forSale: false,
+        photoUrl: '',
+      },
+      {
+        id: 'item-12',
+        ownerId: 'u-raka',
+        name: 'Tote Bag Kanvas Tebal',
+        category: 'Aksesoris',
+        color: 'Hitam',
+        fabric: 'Kanvas',
+        size: 'All Size',
+        condition: 'Good Condition',
+        vibe: 'Ngantor Santai',
+        wearCount: 5,
+        favorite: true,
+        forSale: false,
+        photoUrl: '',
+      },
+    ];
+
+    const DEFAULT_LISTINGS = [
+      {
+        id: 'lst-1',
+        sellerId: 'u-other-1',
+        sellerName: 'Dimas Aditya',
+        sellerUsername: '@dimas_thrift',
+        type: 'single',
+        title: 'Kemeja Linen Oversize Cream',
+        category: 'Atasan',
+        color: 'Cream',
+        size: 'L',
+        condition: 'Like New',
+        vibe: 'Kampus & Hangout',
+        price: 75000,
+        negotiable: true,
+        defectNote: 'Baru dipakai 2x, bahan adem & rapi.',
+        status: 'active',
+        photoUrl: '',
+        setItems: [],
+      },
+      {
+        id: 'lst-2',
+        sellerId: 'u-other-2',
+        sellerName: 'Salsa Maharani',
+        sellerUsername: '@salsalook',
+        type: 'set',
+        title: '1 Set Fit Ngampus Olive & Denim',
+        category: 'Set Outfit',
+        color: 'Olive',
+        size: 'M / 30',
+        condition: 'Good Condition',
+        vibe: 'Kampus & Hangout',
+        price: 185000,
+        negotiable: true,
+        defectNote: 'Termasuk overshirt olive + kaos putih + celana denim lurus.',
+        status: 'active',
+        photoUrl: '',
+        setItems: [
+          { category: 'Outer', name: 'Overshirt Olive', color: 'Olive' },
+          { category: 'Atasan', name: 'Kaos Putih', color: 'Putih' },
+          { category: 'Bawahan', name: 'Straight Denim', color: 'Denim' },
+        ],
+      },
+      {
+        id: 'lst-3',
+        sellerId: 'u-other-3',
+        sellerName: 'Farhan Rizky',
+        sellerUsername: '@farhan_kicks',
+        type: 'single',
+        title: 'Sneakers Kanvas Hitam Putih',
+        category: 'Sepatu',
+        color: 'Hitam',
+        size: '42',
+        condition: 'Good Condition',
+        vibe: 'Kampus & Hangout',
+        price: 130000,
+        negotiable: false,
+        defectNote: 'Insole bersih, sol masih tebal.',
+        status: 'active',
+        photoUrl: '',
+        setItems: [],
+      },
+    ];
+
+    const DEFAULT_ORDERS = [
+      {
+        id: 'ORD-80412',
+        buyerId: 'u-raka',
+        buyerName: 'Raka Pratama',
+        sellerId: 'u-other-1',
+        sellerName: 'Dimas Aditya',
+        listingId: 'lst-1',
+        itemTitle: 'Kemeja Linen Oversize Cream',
+        amount: 75000,
+        shippingMethod: 'Regular Courier',
+        status: 'Dikirim',
+        resi: 'FC-992817',
+        createdAt: getTodayISO(),
+      },
+    ];
+
+    const DEFAULT_CHATS = {
+      'lst-1': [
+        {
+          id: 'c-init-1',
+          senderName: 'Dimas Aditya',
+          senderRole: 'user',
+          text: 'Lebar dada 56 cm, panjang 72 cm ya kak. Bisa nego tipis.',
+          offerPrice: null,
+          time: '09:15',
+        },
+      ],
+    };
+
+    function getDefaultState() {
+      const todayKey = getTodayISO();
+      const tomorrowKey = getOffsetISO(1);
+      const cachedLatest = loadWeatherCache()._latest;
+      const initialLoc = cachedLatest
+        ? {
+            id: cachedLatest.id,
+            city: cachedLatest.city,
+            region: cachedLatest.region || '',
+            lat: cachedLatest.lat,
+            lon: cachedLatest.lon,
+          }
+        : {
+            id: LOCATION_PRESETS[0].id,
+            city: LOCATION_PRESETS[0].city,
+            region: LOCATION_PRESETS[0].region,
+            lat: LOCATION_PRESETS[0].lat,
+            lon: LOCATION_PRESETS[0].lon,
+          };
+
+      return {
+        activeTab: 'home',
+        isOffline: false,
+        pwaInstalled: false,
+        location: initialLoc,
+        currentUser: DEMO_ACCOUNTS[0], // Logged in as Demo User by default; can switch to Admin or Logout
+        accounts: DEMO_ACCOUNTS,
+        wardrobe: DEFAULT_WARDROBE,
+        wardrobeFilterCategory: 'Semua',
+        wardrobeSearch: '',
+        builderSlots: {
+          Aksesoris: 'item-11',
+          Outer: 'item-7',
+          Atasan: 'item-1',
+          Bawahan: 'item-4',
+          Sepatu: 'item-9',
+        },
+        builderLocks: {
+          Aksesoris: false,
+          Outer: false,
+          Atasan: false,
+          Bawahan: true,
+          Sepatu: false,
+        },
+        lookbooks: [
+          {
+            id: 'lb-1',
+            title: 'Ngampus Santai Olive',
+            vibe: 'Kampus & Hangout',
+            slots: {
+              Aksesoris: 'item-11',
+              Outer: 'item-7',
+              Atasan: 'item-1',
+              Bawahan: 'item-4',
+              Sepatu: 'item-9',
+            },
+          },
+          {
+            id: 'lb-2',
+            title: 'Ngantor Rapi Sage & Cream',
+            vibe: 'Ngantor Santai',
+            slots: {
+              Aksesoris: 'item-12',
+              Outer: 'item-8',
+              Atasan: 'item-2',
+              Bawahan: 'item-5',
+              Sepatu: 'item-10',
+            },
+          },
+        ],
+        listings: DEFAULT_LISTINGS,
+        marketFilterCategory: 'Semua',
+        marketFilterType: 'all', // 'all' | 'single' | 'set'
+        marketSearch: '',
+        cart: [],
+        orders: DEFAULT_ORDERS,
+        chats: DEFAULT_CHATS,
+        calendar: {
+          [todayKey]: {
+            lookbookTitle: 'Ngampus Santai Olive',
+            slots: {
+              Aksesoris: 'item-11',
+              Outer: 'item-7',
+              Atasan: 'item-1',
+              Bawahan: 'item-4',
+              Sepatu: 'item-9',
+            },
+            worn: false,
+          },
+          [tomorrowKey]: {
+            lookbookTitle: 'Ngantor Rapi Sage & Cream',
+            slots: {
+              Aksesoris: 'item-12',
+              Outer: 'item-8',
+              Atasan: 'item-2',
+              Bawahan: 'item-5',
+              Sepatu: 'item-10',
+            },
+            worn: false,
+          },
+        },
+        selectedDate: todayKey,
+        packing: {
+          destination: 'Bandung',
+          destinationTempC: 22,
+          destinationRainProb: 60,
+          days: 3,
+          packedIds: ['item-1', 'item-2', 'item-4', 'item-5', 'item-7', 'item-9', 'item-11'],
+        },
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...getDefaultState(),
+          ...parsed,
+          location: { ...getDefaultState().location, ...(parsed.location || {}) },
+          builderSlots: { ...getDefaultState().builderSlots, ...(parsed.builderSlots || {}) },
+          builderLocks: { ...getDefaultState().builderLocks, ...(parsed.builderLocks || {}) },
+          packing: { ...getDefaultState().packing, ...(parsed.packing || {}) },
+        };
+      } catch (err) {
+        console.error('Gagal memuat state Fitchek:', err);
+        return getDefaultState();
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('Penyimpanan penuh:', err);
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      const text = document.getElementById('toastMessage');
+      text.textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 2400);
+    }
+
+    function openModal(innerHtml) {
+      const overlay = document.getElementById('modalOverlay');
+      const sheet = document.getElementById('modalSheet');
+      if (!overlay || !sheet) return;
+      sheet.innerHTML = innerHtml;
+      overlay.classList.remove('hidden');
+      document.getElementById('closeModalBtn')?.addEventListener('click', closeModal);
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById('modalOverlay');
+      const sheet = document.getElementById('modalSheet');
+      if (overlay) overlay.classList.add('hidden');
+      if (sheet) sheet.innerHTML = '';
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function requireLogin(actionLabel = 'melakukan aksi ini') {
+      if (state.currentUser) return true;
+      showToast(`Silakan masuk akun dulu untuk ${actionLabel}`);
+      openAuthModal();
+      return false;
+    }
+
+    function getItemById(id) {
+      if (!id) return null;
+      return state.wardrobe.find((w) => w.id === id) || null;
+    }
+
+    function getItemsByCategory(category) {
+      return state.wardrobe.filter((w) => w.category === category);
+    }
+
+    function evaluateFit(slots, weather) {
+      const picked = CATEGORIES.map((c) => getItemById(slots?.[c])).filter(Boolean);
+      const colors = picked.map((p) => p.color).filter(Boolean);
+      const uniqueColors = new Set(colors);
+      let score = 78;
+
+      if (uniqueColors.size <= 3) score += 10;
+      else score -= 6;
+
+      const outer = getItemById(slots?.Outer);
+      const isHeavyOuter = outer && /knit|rajut|jaket|overshirt/i.test(`${outer.name} ${outer.fabric}`);
+      let weatherNote = weather.tip;
+
+      if (weather.isHot && isHeavyOuter) {
+        score -= 14;
+        weatherNote = `Cuaca ${weather.city} sedang ${weather.tempC}°C — ${outer.name} berpotensi bikin gerah di siang hari.`;
+      } else if (weather.isCool && outer) {
+        score += 8;
+        weatherNote = `Cocok untuk udara sejuk ${weather.tempC}°C di ${weather.city} dengan tambahan ${outer.name}.`;
+      } else if (weather.isRainy && (outer || !weather.isHot)) {
+        score += 5;
+        weatherNote = `Siap hadapi peluang hujan ${weather.rainProb}% di ${weather.city}; utamakan layer praktis.`;
+      }
+
+      score = Math.max(55, Math.min(99, score));
+      const harmonyLabel =
+        uniqueColors.size <= 2
+          ? 'Harmoni Warna Monokrom / Duo'
+          : uniqueColors.size === 3
+            ? 'Palet Seimbang 3 Warna'
+            : 'Kombinasi Warna Kontras';
+
+      return { score, harmonyLabel, weatherNote };
+    }
+
+    function renderGarmentVisual(item, sizeClass = 'w-12 h-12') {
+      const palette = COLOR_PALETTES[item?.color] || { hex: '#E2E8F0', border: '#94A3B8' };
+      if (item?.photoUrl) {
+        return `<img src="${escapeHtml(item.photoUrl)}" alt="${escapeHtml(item.name || item.title || 'Item')}" class="${sizeClass} rounded-xl object-cover border border-slate-200 shrink-0" />`;
+      }
+      const emojiMap = {
+        Atasan: '👕',
+        Bawahan: '👖',
+        Outer: '🧥',
+        Sepatu: '👟',
+        Aksesoris: '🧢',
+        'Set Outfit': '👔',
+      };
+      const glyph = emojiMap[item?.category] || (item?.type === 'set' ? '👔' : '👕');
+      return `
+        <div class="${sizeClass} rounded-xl flex items-center justify-center text-lg shrink-0 shadow-2xs" style="background:${palette.hex};border:1.5px solid ${palette.border};">
+          <span>${glyph}</span>
+        </div>
+      `;
+    }
+
+    function getViewportTierLabel() {
+      const w = window.innerWidth;
+      if (w < 640) return 'Mobile';
+      if (w < 1024) return 'Tablet';
+      return 'Desktop';
+    }
+
+    function renderChromeStatus() {
+      const tierBadge = document.getElementById('viewportTierBadge');
+      if (tierBadge) tierBadge.textContent = getViewportTierLabel();
+
+      const pwaBadge = document.getElementById('pwaInstalledBadge');
+      const installText = document.getElementById('installBtnText');
+      if (pwaBadge) {
+        pwaBadge.textContent = state.pwaInstalled ? 'PWA Installed' : 'PWA Ready';
+      }
+      if (installText) {
+        installText.textContent = state.pwaInstalled ? 'Terpasang' : 'Install';
+      }
+
+      const offlineBtn = document.getElementById('offlineToggleBtn');
+      const offlineDot = document.getElementById('offlineDot');
+      const offlineText = document.getElementById('offlineText');
+      if (offlineBtn && offlineDot && offlineText) {
+        if (state.isOffline) {
+          offlineBtn.className =
+            'px-2.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold border transition flex items-center gap-1.5 bg-amber-50 text-amber-800 border-amber-200';
+          offlineDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+          offlineText.textContent = 'Offline';
+        } else {
+          offlineBtn.className =
+            'px-2.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold border transition flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border-emerald-200';
+          offlineDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+          offlineText.textContent = 'Online';
+        }
+      }
+
+      const cartBadge = document.getElementById('cartCountBadge');
+      if (cartBadge) cartBadge.textContent = String(state.cart.length);
+
+      const authLabel = document.getElementById('authHeaderLabel');
+      const rolePill = document.getElementById('sessionRolePill');
+      if (authLabel) {
+        authLabel.textContent = state.currentUser ? `${state.currentUser.name}` : 'Masuk / Akun';
+      }
+      if (rolePill) {
+        rolePill.textContent = state.currentUser
+          ? `${state.currentUser.username} · ${state.currentUser.role === 'admin' ? 'Admin' : 'User'}`
+          : 'Mode Tamu (Belum Login)';
+      }
+
+      const activeMarketCount = state.listings.filter((l) => l.status === 'active').length;
+      const sideMarket = document.getElementById('sidebarMarketCount');
+      if (sideMarket) sideMarket.textContent = String(activeMarketCount);
+
+      const sideProfile = document.getElementById('sidebarProfileBox');
+      if (sideProfile) {
+        sideProfile.innerHTML = state.currentUser
+          ? `<div class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(state.currentUser.name)}</div>
+             <div class="text-[11px] text-slate-500 truncate">${escapeHtml(state.currentUser.username)} · ${state.currentUser.role === 'admin' ? 'Admin' : 'Member'}</div>`
+          : `<div class="text-xs font-bold text-slate-700">Belum masuk akun</div>
+             <div class="text-[11px] text-slate-400">Masuk untuk jual/beli &amp; simpan akun</div>`;
+      }
+
+      const weather = getActiveWeather();
+      const weatherEl = document.getElementById('weatherSummary');
+      if (weatherEl) {
+        weatherEl.innerHTML = `
+          <span class="text-base shrink-0">${weather.icon}</span>
+          <span class="font-bold text-slate-900 truncate">${escapeHtml(weather.city)}</span>
+          <span class="font-extrabold text-[#6366F1] shrink-0">${weather.tempC}°C</span>
+          <span class="text-slate-500 hidden sm:inline truncate">· ${escapeHtml(weather.condition)} (${escapeHtml(weather.source)})</span>
+        `;
+      }
+
+      document.querySelectorAll('.nav-tab, .sidebar-tab').forEach((el) => {
+        const isCurrent = el.dataset.tab === state.activeTab;
+        if (el.classList.contains('nav-tab')) {
+          el.className = isCurrent
+            ? 'nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] sm:text-[11px] font-bold transition text-[#6366F1] bg-indigo-50'
+            : 'nav-tab flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] sm:text-[11px] font-medium transition text-slate-500 hover:text-slate-800';
+        } else {
+          el.className = isCurrent
+            ? 'sidebar-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition text-[#6366F1] bg-indigo-50'
+            : 'sidebar-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition text-slate-600 hover:bg-slate-100';
+        }
+      });
+    }
+
+    function setActiveTab(tabName) {
+      const allowed = ['home', 'wardrobe', 'builder', 'marketplace', 'calendar', 'orders', 'admin'];
+      state.activeTab = allowed.includes(tabName) ? tabName : 'home';
+      saveState();
+      renderChromeStatus();
+      renderCurrentView();
+    }
+
+    function renderHomeView() {
+      const weather = getActiveWeather();
+      const fit = evaluateFit(state.builderSlots, weather);
+      const activeListings = state.listings.filter((l) => l.status === 'active').slice(0, 3);
+      const todayKey = getTodayISO();
+      const todayPlan = state.calendar[todayKey];
+
+      return `
+        <section class="card-elevated p-4 sm:p-5 bg-gradient-to-br from-white via-white to-indigo-50/40 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-[#6366F1] mb-1.5">
+                <span>${weather.icon}</span>
+                <span>${escapeHtml(weather.vibe)}</span>
+              </div>
+              <h1 class="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight">Fitchek Hari Ini</h1>
+              <p class="text-xs sm:text-sm text-slate-600 mt-0.5">${escapeHtml(fit.weatherNote)}</p>
+            </div>
+            <div class="bg-[#0F172A] text-white px-3.5 py-2 rounded-2xl text-right shrink-0">
+              <div class="text-[10px] uppercase tracking-wider text-indigo-300 font-bold">Fit Score</div>
+              <div class="text-xl font-extrabold">${fit.score}%</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            ${CATEGORIES.map((cat) => {
+              const item = getItemById(state.builderSlots[cat]);
+              return `
+                <div class="p-2.5 rounded-2xl bg-[#FAF9F6] border border-slate-200/80 flex items-center gap-2 min-w-0">
+                  ${renderGarmentVisual(item, 'w-10 h-10')}
+                  <div class="min-w-0">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">${cat}</div>
+                    <div class="text-xs font-bold text-slate-800 truncate">${item ? escapeHtml(item.name) : '-'}</div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button id="homeRandomFitBtn" type="button" class="btn-indigo px-4 py-2.5 rounded-2xl text-xs font-bold">
+              🎲 Acak Fit Sekarang
+            </button>
+            <button id="homeGoBuilderBtn" type="button" class="btn-primary px-4 py-2.5 rounded-2xl text-xs font-bold">
+              Buka Fit Builder &amp; Jual Set
+            </button>
+            <button id="homeSellItemBtn" type="button" class="px-4 py-2.5 rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-800">
+              🏷️ Jual Item Lemari
+            </button>
+          </div>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <section class="lg:col-span-6 card-elevated p-4 sm:p-5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Jadwal Hari Ini (${formatIndoDate(todayKey)})</h2>
+              <button id="homeGoCalendarBtn" type="button" class="text-xs font-bold text-[#6366F1]">Kalender →</button>
+            </div>
+            <p class="text-xs text-slate-600">
+              ${
+                todayPlan
+                  ? `Terjadwal: <strong>${escapeHtml(todayPlan.lookbookTitle)}</strong> (${todayPlan.worn ? 'Sudah dipakai' : 'Siap dipakai'})`
+                  : 'Belum ada lookbook ditempel ke tanggal hari ini. Klik Kalender untuk memasang fit.'
+              }
+            </p>
+            <div class="grid grid-cols-3 gap-2 pt-1 text-center">
+              <div class="p-2.5 rounded-2xl bg-[#FAF9F6] border border-slate-200/70">
+                <div class="text-sm font-extrabold text-slate-900">${state.wardrobe.length}</div>
+                <div class="text-[10px] text-slate-500">Item Lemari</div>
+              </div>
+              <div class="p-2.5 rounded-2xl bg-[#FAF9F6] border border-slate-200/70">
+                <div class="text-sm font-extrabold text-[#6366F1]">${state.lookbooks.length}</div>
+                <div class="text-[10px] text-slate-500">Lookbook</div>
+              </div>
+              <div class="p-2.5 rounded-2xl bg-[#FAF9F6] border border-slate-200/70">
+                <div class="text-sm font-extrabold text-emerald-700">${state.orders.length}</div>
+                <div class="text-[10px] text-slate-500">Transaksi</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="lg:col-span-6 card-elevated p-4 sm:p-5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Preloved &amp; Set Terbaru</h2>
+              <button id="homeGoMarketBtn" type="button" class="text-xs font-bold text-[#6366F1]">Lihat Semua →</button>
+            </div>
+            <div class="space-y-2">
+              ${activeListings
+                .map(
+                  (lst) => `
+                <button data-home-listing="${lst.id}" type="button" class="home-listing-btn w-full p-2.5 rounded-2xl bg-[#FAF9F6] hover:bg-indigo-50/50 border border-slate-200/80 flex items-center justify-between gap-2 text-left transition">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    ${renderGarmentVisual(lst, 'w-11 h-11')}
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(lst.title)}</div>
+                      <div class="text-[11px] text-slate-500 truncate">${escapeHtml(lst.sellerUsername)} · ${escapeHtml(lst.condition)}</div>
+                    </div>
+                  </div>
+                  <span class="text-xs font-extrabold text-[#0F172A] shrink-0">${formatRupiah(lst.price)}</span>
+                </button>
+              `
+                )
+                .join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function bindHomeEvents() {
+      document.getElementById('homeRandomFitBtn')?.addEventListener('click', () => {
+        randomizeBuilderSlots();
+        renderCurrentView();
+        showToast('Outfit hari ini berhasil diacak');
+      });
+      document.getElementById('homeGoBuilderBtn')?.addEventListener('click', () => setActiveTab('builder'));
+      document.getElementById('homeGoCalendarBtn')?.addEventListener('click', () => setActiveTab('calendar'));
+      document.getElementById('homeGoMarketBtn')?.addEventListener('click', () => setActiveTab('marketplace'));
+      document.getElementById('homeSellItemBtn')?.addEventListener('click', () => {
+        if (!requireLogin('menjual item lemari')) return;
+        const first = state.wardrobe[0];
+        if (first) openSellModal({ type: 'single', item: first });
+        else openAddItemModal();
+      });
+      document.querySelectorAll('.home-listing-btn').forEach((btn) => {
+        btn.addEventListener('click', () => openListingDetailModal(btn.dataset.homeListing));
+      });
+    }
+
+    function renderWardrobeView() {
+      const cats = ['Semua', ...CATEGORIES];
+      const filtered = state.wardrobe.filter((it) => {
+        const matchCat = state.wardrobeFilterCategory === 'Semua' || it.category === state.wardrobeFilterCategory;
+        const q = state.wardrobeSearch.trim().toLowerCase();
+        const matchQ =
+          !q ||
+          it.name.toLowerCase().includes(q) ||
+          it.color.toLowerCase().includes(q) ||
+          it.vibe.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">Lemari Digital (${state.wardrobe.length} item)</h1>
+            <p class="text-xs text-slate-500">Kelola koleksi harian, pakai ke Fit Builder, atau jual item yang jarang dipakai</p>
+          </div>
+          <button id="wAddBtn" type="button" class="btn-indigo px-4 py-2 rounded-2xl text-xs font-bold self-start sm:self-auto">
+            + Tambah Baju
+          </button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input
+            id="wSearchInput"
+            type="text"
+            value="${escapeHtml(state.wardrobeSearch)}"
+            placeholder="Cari nama baju, warna, atau vibe..."
+            class="flex-1 bg-white border border-slate-200 rounded-2xl px-3.5 py-2 text-xs focus:outline-none focus:border-[#6366F1]"
+          />
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+            ${cats
+              .map(
+                (c) => `
+              <button data-w-cat="${c}" type="button" class="w-cat-btn shrink-0 px-3 py-2 rounded-full text-xs font-semibold transition ${
+                  state.wardrobeFilterCategory === c
+                    ? 'bg-[#0F172A] text-white font-bold'
+                    : 'bg-white text-slate-600 border border-slate-200'
+                }">${c}</button>
+            `
+              )
+              .join('')}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          ${
+            filtered.length === 0
+              ? `<div class="card-elevated p-6 col-span-full text-center text-xs text-slate-500">Tidak ada baju pada kategori ini.</div>`
+              : filtered
+                  .map(
+                    (it) => `
+              <div class="card-elevated p-3.5 flex flex-col justify-between gap-3">
+                <div class="flex items-start justify-between gap-2.5">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    ${renderGarmentVisual(it, 'w-13 h-13')}
+                    <div class="min-w-0">
+                      <div class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHtml(it.name)}</div>
+                      <div class="text-[11px] text-slate-500">${escapeHtml(it.category)} · ${escapeHtml(it.color)} · Size ${escapeHtml(it.size)}</div>
+                      <div class="text-[10px] text-slate-400 mt-0.5">Dipakai ${it.wearCount || 0}x · ${escapeHtml(it.condition)}</div>
+                    </div>
+                  </div>
+                  ${
+                    it.forSale
+                      ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 shrink-0">Dijual</span>'
+                      : '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 shrink-0">Lemari</span>'
+                  }
+                </div>
+
+                <div class="flex gap-1.5 pt-2 border-t border-slate-100">
+                  <button data-w-use="${it.id}" type="button" class="w-use-btn flex-1 py-1.5 px-2.5 rounded-xl bg-indigo-50 text-[#6366F1] hover:bg-indigo-100 text-xs font-bold">
+                    Pakai di Fit
+                  </button>
+                  <button data-w-sell="${it.id}" type="button" class="w-sell-btn py-1.5 px-3 rounded-xl bg-slate-900 text-white hover:bg-slate-800 text-xs font-bold">
+                    Jual
+                  </button>
+                </div>
+              </div>
+            `
+                  )
+                  .join('')
+          }
+        </div>
+      `;
+    }
+
+    function bindWardrobeEvents() {
+      document.getElementById('wAddBtn')?.addEventListener('click', openAddItemModal);
+
+      document.getElementById('wSearchInput')?.addEventListener('input', (e) => {
+        state.wardrobeSearch = e.target.value;
+        saveState();
+        renderCurrentView();
+        const el = document.getElementById('wSearchInput');
+        if (el) {
+          el.focus();
+          el.setSelectionRange(el.value.length, el.value.length);
+        }
+      });
+
+      document.querySelectorAll('.w-cat-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.wardrobeFilterCategory = btn.dataset.wCat;
+          saveState();
+          renderCurrentView();
+        });
+      });
+
+      document.querySelectorAll('.w-use-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const it = getItemById(btn.dataset.wUse);
+          if (!it) return;
+          state.builderSlots[it.category] = it.id;
+          saveState();
+          setActiveTab('builder');
+          showToast(`"${it.name}" dipasang ke slot ${it.category}`);
+        });
+      });
+
+      document.querySelectorAll('.w-sell-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!requireLogin('menjual item lemari')) return;
+          const it = getItemById(btn.dataset.wSell);
+          if (it) openSellModal({ type: 'single', item: it });
+        });
+      });
+    }
+
+    /**
+     * Outfit Builder & Lookbook View
+     */
+    function randomizeBuilderSlots() {
+      CATEGORIES.forEach((cat) => {
+        if (state.builderLocks?.[cat]) return;
+        const pool = getItemsByCategory(cat);
+        if (pool.length > 0) {
+          const picked = pool[Math.floor(Math.random() * pool.length)];
+          state.builderSlots[cat] = picked.id;
+        }
+      });
+      saveState();
+    }
+
+    function renderBuilderView() {
+      const weather = getActiveWeather();
+      const fit = evaluateFit(state.builderSlots, weather);
+      const activeListings = state.listings.filter((l) => l.status === 'active');
+
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">Fit Builder &amp; Lookbook</h1>
+            <p class="text-xs text-slate-500">Kunci layer favorit, acak kombinasi, simpan ke lookbook, atau jual 1 set sekaligus</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="bRandomBtn" type="button" class="btn-indigo px-3.5 py-2 rounded-2xl text-xs font-bold">
+              🎲 Acak Fit
+            </button>
+            <button id="bSellSetBtn" type="button" class="btn-primary px-3.5 py-2 rounded-2xl text-xs font-bold">
+              🏷️ Jual 1 Set Fit Ini
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-7 space-y-2.5">
+            ${CATEGORIES.map((cat) => {
+              const pool = getItemsByCategory(cat);
+              const currentId = state.builderSlots[cat];
+              const currentItem = getItemById(currentId) || pool[0] || null;
+              const isLocked = !!state.builderLocks?.[cat];
+
+              return `
+                <div class="card-elevated p-3.5 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0 flex-1">
+                    ${renderGarmentVisual(currentItem, 'w-12 h-12')}
+                    <div class="min-w-0 flex-1">
+                      <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${cat}</div>
+                      <select data-slot-cat="${cat}" class="builder-slot-select mt-0.5 w-full bg-[#FAF9F6] border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-900">
+                        ${
+                          pool.length === 0
+                            ? `<option value="">Belum ada item ${cat}</option>`
+                            : pool
+                                .map(
+                                  (p) =>
+                                    `<option value="${p.id}" ${currentItem?.id === p.id ? 'selected' : ''}>${escapeHtml(p.name)} (${escapeHtml(p.color)})</option>`
+                                )
+                                .join('')
+                        }
+                      </select>
+                    </div>
+                  </div>
+                  <button
+                    data-lock-cat="${cat}"
+                    type="button"
+                    class="builder-lock-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold border transition ${
+                      isLocked
+                        ? 'bg-amber-50 text-amber-800 border-amber-200'
+                        : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                    }"
+                  >
+                    ${isLocked ? '🔒 Terkunci' : '🔓 Bebas'}
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="lg:col-span-5 space-y-4">
+            <div class="card-elevated p-4 sm:p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-bold text-slate-400 uppercase">Evaluasi Smart Fit</div>
+                  <div class="text-sm font-extrabold text-slate-900">${escapeHtml(fit.harmonyLabel)}</div>
+                </div>
+                <div class="px-3 py-1.5 rounded-2xl bg-indigo-50 text-[#6366F1] text-base font-extrabold">
+                  ${fit.score}%
+                </div>
+              </div>
+              <p class="text-xs text-slate-600">${escapeHtml(fit.weatherNote)}</p>
+
+              <form id="saveLookbookForm" class="flex gap-2 pt-1">
+                <input
+                  id="lookbookTitleInput"
+                  type="text"
+                  placeholder="Nama lookbook (misal: Ngopi Sore)"
+                  class="flex-1 bg-[#FAF9F6] border border-slate-200 rounded-xl px-3 py-2 text-xs"
+                />
+                <button type="submit" class="btn-primary px-3.5 py-2 rounded-xl text-xs font-bold shrink-0">
+                  Simpan
+                </button>
+              </form>
+            </div>
+
+            <div class="card-elevated p-4 space-y-2.5">
+              <h2 class="text-sm font-extrabold text-slate-900">Lookbook Tersimpan (${state.lookbooks.length})</h2>
+              <div class="space-y-2 max-h-56 overflow-y-auto no-scrollbar">
+                ${state.lookbooks
+                  .map(
+                    (lb) => `
+                  <div class="p-2.5 rounded-2xl bg-[#FAF9F6] border border-slate-200/80 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(lb.title)}</div>
+                      <div class="text-[11px] text-slate-500 truncate">${escapeHtml(lb.vibe || 'Harian')}</div>
+                    </div>
+                    <button data-apply-lb="${lb.id}" type="button" class="apply-lb-btn shrink-0 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-indigo-50 text-xs font-bold text-[#6366F1]">
+                      Pakai
+                    </button>
+                  </div>
+                `
+                  )
+                  .join('')}
+              </div>
+            </div>
+
+            <div class="card-elevated p-4 space-y-2.5">
+              <h2 class="text-sm font-extrabold text-slate-900">Lengkapi Fit Ini (Dari Marketplace)</h2>
+              <div class="space-y-2">
+                ${activeListings.slice(0, 2).map(
+                  (lst) => `
+                  <button data-fit-buy="${lst.id}" type="button" class="fit-buy-btn w-full p-2.5 rounded-2xl bg-[#FAF9F6] hover:bg-indigo-50/50 border border-slate-200/80 flex items-center justify-between gap-2 text-left">
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(lst.title)}</div>
+                      <div class="text-[11px] text-slate-500">${escapeHtml(lst.sellerUsername)} · ${escapeHtml(lst.condition)}</div>
+                    </div>
+                    <span class="text-xs font-extrabold text-[#6366F1] shrink-0">${formatRupiah(lst.price)}</span>
+                  </button>
+                `
+                ).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindBuilderEvents() {
+      document.getElementById('bRandomBtn')?.addEventListener('click', () => {
+        randomizeBuilderSlots();
+        renderCurrentView();
+        showToast('Slot yang tidak dikunci berhasil diacak');
+      });
+
+      document.getElementById('bSellSetBtn')?.addEventListener('click', () => {
+        openSellModal({ type: 'set' });
+      });
+
+      document.querySelectorAll('.builder-slot-select').forEach((sel) => {
+        sel.addEventListener('change', (e) => {
+          const cat = sel.dataset.slotCat;
+          if (cat && e.target.value) {
+            state.builderSlots[cat] = e.target.value;
+            saveState();
+            renderCurrentView();
+          }
+        });
+      });
+
+      document.querySelectorAll('.builder-lock-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cat = btn.dataset.lockCat;
+          if (!cat) return;
+          state.builderLocks[cat] = !state.builderLocks[cat];
+          saveState();
+          renderCurrentView();
+        });
+      });
+
+      document.getElementById('saveLookbookForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('lookbookTitleInput');
+        const title = input?.value.trim() || `Lookbook #${state.lookbooks.length + 1}`;
+        state.lookbooks.unshift({
+          id: 'lb-' + Date.now(),
+          title,
+          vibe: getActiveWeather().vibe,
+          slots: { ...state.builderSlots },
+        });
+        saveState();
+        renderCurrentView();
+        showToast(`Lookbook "${title}" tersimpan`);
+      });
+
+      document.querySelectorAll('.apply-lb-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const lb = state.lookbooks.find((x) => x.id === btn.dataset.applyLb);
+          if (!lb) return;
+          state.builderSlots = { ...state.builderSlots, ...(lb.slots || {}) };
+          saveState();
+          renderCurrentView();
+          showToast(`Lookbook "${lb.title}" dipasang`);
+        });
+      });
+
+      document.querySelectorAll('.fit-buy-btn').forEach((btn) => {
+        btn.addEventListener('click', () => openListingDetailModal(btn.dataset.fitBuy));
+      });
+    }
+
+    /**
+     * Peer-to-Peer Marketplace View, Detail Modal, Chat/Offer & Cart/Checkout
+     */
+    function renderMarketplaceView() {
+      const cats = ['Semua', ...CATEGORIES, 'Set Outfit'];
+      const filtered = state.listings.filter((l) => {
+        if (l.status !== 'active') return false;
+        const matchCat = state.marketFilterCategory === 'Semua' || l.category === state.marketFilterCategory;
+        const matchType = state.marketFilterType === 'all' || l.type === state.marketFilterType;
+        const q = state.marketSearch.trim().toLowerCase();
+        const matchQ =
+          !q ||
+          l.title.toLowerCase().includes(q) ||
+          l.sellerName.toLowerCase().includes(q) ||
+          l.color.toLowerCase().includes(q);
+        return matchCat && matchType && matchQ;
+      });
+
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">Marketplace Antar-User</h1>
+            <p class="text-xs text-slate-500">Beli preloved satuan maupun 1 set outfit, tawar via chat, atau jual punyamu</p>
+          </div>
+          <div class="flex gap-2">
+            <button id="mSellSingleBtn" type="button" class="btn-primary px-3.5 py-2 rounded-2xl text-xs font-bold">
+              + Jual Item
+            </button>
+            <button id="mSellSetBtn" type="button" class="btn-indigo px-3.5 py-2 rounded-2xl text-xs font-bold">
+              + Jual 1 Set Fit
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input
+            id="mSearchInput"
+            type="text"
+            value="${escapeHtml(state.marketSearch)}"
+            placeholder="Cari item, set outfit, warna, atau penjual..."
+            class="flex-1 bg-white border border-slate-200 rounded-2xl px-3.5 py-2 text-xs"
+          />
+          <div class="flex gap-1.5">
+            ${[
+              { id: 'all', label: 'Semua' },
+              { id: 'single', label: 'Satuan' },
+              { id: 'set', label: '1 Set Fit' },
+            ]
+              .map(
+                (t) => `
+              <button data-m-type="${t.id}" type="button" class="m-type-btn px-3 py-2 rounded-xl text-xs font-bold border ${
+                  state.marketFilterType === t.id
+                    ? 'bg-indigo-50 text-[#6366F1] border-indigo-200'
+                    : 'bg-white text-slate-600 border-slate-200'
+                }">${t.label}</button>
+            `
+              )
+              .join('')}
+          </div>
+        </div>
+
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+          ${cats
+            .map(
+              (c) => `
+            <button data-m-cat="${c}" type="button" class="m-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold ${
+                state.marketFilterCategory === c
+                  ? 'bg-[#0F172A] text-white font-bold'
+                  : 'bg-white text-slate-600 border border-slate-200'
+              }">${c}</button>
+          `
+            )
+            .join('')}
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          ${
+            filtered.length === 0
+              ? `<div class="card-elevated p-6 col-span-full text-center text-xs text-slate-500">Belum ada listing yang cocok dengan filter ini.</div>`
+              : filtered
+                  .map(
+                    (lst) => `
+              <div class="card-elevated p-4 flex flex-col justify-between gap-3">
+                <div class="space-y-2.5">
+                  <div class="flex items-start justify-between gap-2.5">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      ${renderGarmentVisual(lst, 'w-12 h-12')}
+                      <div class="min-w-0">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                          lst.type === 'set' ? 'bg-indigo-50 text-[#6366F1]' : 'bg-slate-100 text-slate-700'
+                        }">
+                          ${lst.type === 'set' ? '1 SET OUTFIT' : escapeHtml(lst.category)}
+                        </span>
+                        <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 truncate mt-1">${escapeHtml(lst.title)}</h3>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="text-[11px] text-slate-500">
+                    Penjual: <strong class="text-slate-700">${escapeHtml(lst.sellerName)}</strong> (${escapeHtml(lst.sellerUsername)}) · ${escapeHtml(lst.condition)}
+                  </div>
+                  <p class="text-[11px] text-slate-600 line-clamp-2">${escapeHtml(lst.defectNote)}</p>
+                </div>
+
+                <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                  <div>
+                    <div class="text-sm font-extrabold text-slate-900">${formatRupiah(lst.price)}</div>
+                    <div class="text-[10px] text-slate-400">${lst.negotiable ? 'Bisa Nego' : 'Harga Pas'}</div>
+                  </div>
+                  <button data-open-listing="${lst.id}" type="button" class="open-listing-btn btn-primary px-3.5 py-2 rounded-xl text-xs font-bold">
+                    Detail &amp; Beli
+                  </button>
+                </div>
+              </div>
+            `
+                  )
+                  .join('')
+          }
+        </div>
+      `;
+    }
+
+    function bindMarketplaceEvents() {
+      document.getElementById('mSellSingleBtn')?.addEventListener('click', () => {
+        if (!requireLogin('menjual item')) return;
+        openSellModal({ type: 'single', item: state.wardrobe[0] });
+      });
+      document.getElementById('mSellSetBtn')?.addEventListener('click', () => {
+        if (!requireLogin('menjual 1 set outfit')) return;
+        openSellModal({ type: 'set' });
+      });
+
+      document.getElementById('mSearchInput')?.addEventListener('input', (e) => {
+        state.marketSearch = e.target.value;
+        saveState();
+        renderCurrentView();
+        const el = document.getElementById('mSearchInput');
+        if (el) {
+          el.focus();
+          el.setSelectionRange(el.value.length, el.value.length);
+        }
+      });
+
+      document.querySelectorAll('.m-type-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.marketFilterType = btn.dataset.mType;
+          saveState();
+          renderCurrentView();
+        });
+      });
+
+      document.querySelectorAll('.m-cat-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.marketFilterCategory = btn.dataset.mCat;
+          saveState();
+          renderCurrentView();
+        });
+      });
+
+      document.querySelectorAll('.open-listing-btn').forEach((btn) => {
+        btn.addEventListener('click', () => openListingDetailModal(btn.dataset.openListing));
+      });
+    }
+
+    function openListingDetailModal(listingId) {
+      const lst = state.listings.find((l) => l.id === listingId);
+      if (!lst) return;
+
+      const messages = state.chats[lst.id] || [];
+
+      openModal(`
+        <div class="flex items-start justify-between gap-2 mb-3">
+          <div class="flex items-center gap-3 min-w-0">
+            ${renderGarmentVisual(lst, 'w-13 h-13')}
+            <div class="min-w-0">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-[#6366F1]">
+                ${lst.type === 'set' ? '1 SET OUTFIT' : escapeHtml(lst.category)}
+              </span>
+              <h2 class="text-base font-extrabold text-slate-900 truncate mt-0.5">${escapeHtml(lst.title)}</h2>
+              <p class="text-xs text-slate-500">${escapeHtml(lst.sellerName)} (${escapeHtml(lst.sellerUsername)}) · ${escapeHtml(lst.condition)}</p>
+            </div>
+          </div>
+          <button id="closeModalBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold shrink-0">✕</button>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-[#FAF9F6] border border-slate-200/80 space-y-1.5 text-xs mb-3">
+          <div class="flex justify-between">
+            <span class="text-slate-500">Harga</span>
+            <span class="font-extrabold text-sm text-slate-900">${formatRupiah(lst.price)}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Warna &amp; Ukuran</span>
+            <span class="font-semibold text-slate-800">${escapeHtml(lst.color)} · Size ${escapeHtml(lst.size)}</span>
+          </div>
+          <p class="text-slate-600 pt-1 border-t border-slate-200/70">${escapeHtml(lst.defectNote)}</p>
+        </div>
+
+        <div class="flex gap-2 mb-4">
+          <button id="addToCartModalBtn" type="button" class="btn-primary flex-1 py-2.5 rounded-2xl text-xs font-bold">
+            + Keranjang (Escrow)
+          </button>
+          <button id="directBuyModalBtn" type="button" class="btn-indigo flex-1 py-2.5 rounded-2xl text-xs font-bold">
+            Beli Langsung
+          </button>
+        </div>
+
+        <div class="border-t border-slate-100 pt-3 space-y-2">
+          <div class="text-xs font-extrabold text-slate-900">Chat &amp; Tawar Penjual</div>
+          <div class="space-y-1.5 max-h-36 overflow-y-auto bg-[#FAF9F6] p-2.5 rounded-2xl border border-slate-200/70">
+            ${
+              messages.length === 0
+                ? `<div class="text-[11px] text-slate-400">Belum ada pesan. Tanyakan detail ukuran atau ajukan tawaran.</div>`
+                : messages
+                    .map(
+                      (m) => `
+                <div class="text-xs bg-white p-2 rounded-xl border border-slate-100">
+                  <div class="flex justify-between text-[10px] text-slate-400">
+                    <span class="font-bold text-slate-700">${escapeHtml(m.senderName)}</span>
+                    <span>${escapeHtml(m.time)}</span>
+                  </div>
+                  <p class="text-slate-700 mt-0.5">${escapeHtml(m.text)}</p>
+                  ${
+                    m.offerPrice
+                      ? `<div class="mt-1 inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800">Tawaran: ${formatRupiah(m.offerPrice)}</div>`
+                      : ''
+                  }
+                </div>
+              `
+                    )
+                    .join('')
+            }
+          </div>
+
+          <form id="chatOfferForm" class="flex gap-1.5">
+            <input id="chatTextInput" type="text" placeholder="Tulis pesan..." class="flex-1 border border-slate-200 rounded-xl px-2.5 py-2 text-xs" />
+            <input id="offerPriceInput" type="number" min="1000" step="1000" placeholder="Tawar Rp" class="w-24 border border-slate-200 rounded-xl px-2 py-2 text-xs" />
+            <button type="submit" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Kirim</button>
+          </form>
+        </div>
+      `);
+
+      document.getElementById('addToCartModalBtn')?.addEventListener('click', () => {
+        if (!requireLogin('menambah item ke keranjang')) return;
+        if (!state.cart.some((c) => c.id === lst.id)) {
+          state.cart.push(lst);
+          saveState();
+          renderChromeStatus();
+        }
+        closeModal();
+        showToast(`"${lst.title}" masuk ke keranjang`);
+      });
+
+      document.getElementById('directBuyModalBtn')?.addEventListener('click', () => {
+        if (!requireLogin('melakukan pembelian')) return;
+        createOrderFromListings([lst]);
+        closeModal();
+        setActiveTab('orders');
+        showToast('Pesanan dibuat dengan perlindungan Escrow');
+      });
+
+      document.getElementById('chatOfferForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!requireLogin('mengirim pesan atau tawaran')) return;
+        const text = document.getElementById('chatTextInput').value.trim();
+        const offerVal = Number(document.getElementById('offerPriceInput').value) || null;
+        if (!text && !offerVal) return;
+
+        if (!state.chats[lst.id]) state.chats[lst.id] = [];
+        state.chats[lst.id].push({
+          id: 'msg-' + Date.now(),
+          senderName: state.currentUser.name,
+          senderRole: state.currentUser.role,
+          text: text || `Mengajukan penawaran harga ${formatRupiah(offerVal)}`,
+          offerPrice: offerVal,
+          time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+        });
+        saveState();
+        openListingDetailModal(lst.id);
+        showToast(offerVal ? `Tawaran ${formatRupiah(offerVal)} terkirim` : 'Pesan terkirim');
+      });
+    }
+
+    function createOrderFromListings(items) {
+      if (!items || items.length === 0 || !state.currentUser) return;
+      items.forEach((lst, idx) => {
+        const order = {
+          id: 'ORD-' + (Math.floor(10000 + Math.random() * 89999) + idx),
+          buyerId: state.currentUser.id,
+          buyerName: state.currentUser.name,
+          sellerId: lst.sellerId,
+          sellerName: lst.sellerName,
+          listingId: lst.id,
+          itemTitle: lst.title,
+          amount: lst.price,
+          shippingMethod: 'Regular Courier',
+          status: 'Menunggu Pembayaran',
+          resi: 'FC-' + Math.floor(100000 + Math.random() * 899999),
+          createdAt: getTodayISO(),
+        };
+        state.orders.unshift(order);
+      });
+      saveState();
+      renderChromeStatus();
+    }
+
+    function openCartModal() {
+      const total = state.cart.reduce((sum, item) => sum + Number(item.price || 0), 0);
+      openModal(`
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-base font-extrabold text-slate-900">Keranjang Belanja (${state.cart.length})</h2>
+          <button id="closeModalBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+        </div>
+
+        ${
+          state.cart.length === 0
+            ? `<p class="text-xs text-slate-500 py-6 text-center">Keranjang masih kosong. Jelajahi tab Pasar untuk memilih item atau 1 set fit.</p>`
+            : `
+          <div class="space-y-2 mb-4">
+            ${state.cart
+              .map(
+                (item, idx) => `
+              <div class="p-3 rounded-2xl bg-[#FAF9F6] border border-slate-200/80 flex items-center justify-between gap-2 text-xs">
+                <div class="min-w-0">
+                  <div class="font-bold text-slate-900 truncate">${escapeHtml(item.title)}</div>
+                  <div class="text-[11px] text-slate-500">${escapeHtml(item.sellerUsername)} · ${formatRupiah(item.price)}</div>
+                </div>
+                <button data-rm-cart="${idx}" type="button" class="rm-cart-btn text-xs font-bold text-rose-600 px-2 py-1">Hapus</button>
+              </div>
+            `
+              )
+              .join('')}
+          </div>
+          <div class="flex items-center justify-between text-xs font-bold text-slate-700 border-t border-slate-100 pt-3 mb-3">
+            <span>Total Escrow</span>
+            <span class="text-sm font-extrabold text-slate-900">${formatRupiah(total)}</span>
+          </div>
+          <button id="checkoutCartBtn" type="button" class="btn-indigo w-full py-2.5 rounded-2xl text-xs font-bold">
+            Checkout Aman Sekarang
+          </button>
+        `
+        }
+      `);
+
+      document.querySelectorAll('.rm-cart-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.cart.splice(Number(btn.dataset.rmCart), 1);
+          saveState();
+          renderChromeStatus();
+          openCartModal();
+        });
+      });
+
+      document.getElementById('checkoutCartBtn')?.addEventListener('click', () => {
+        createOrderFromListings([...state.cart]);
+        state.cart = [];
+        saveState();
+        renderChromeStatus();
+        closeModal();
+        setActiveTab('orders');
+        showToast('Checkout berhasil! Pantau status di Pesanan & Chat');
+      });
+    }
+
+    /**
+     * Calendar & Capsule Packing View
+     */
+    function renderCalendarView() {
+      const days = [-1, 0, 1, 2, 3, 4].map((offset) => getOffsetISO(offset));
+      const selected = state.selectedDate || getTodayISO();
+      const plan = state.calendar[selected];
+      const pack = state.packing;
+      const packedSet = new Set(pack.packedIds || []);
+      const combos = Math.max(1, (pack.packedIds?.length || 1) * 2);
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <section class="lg:col-span-6 card-elevated p-4 sm:p-5 space-y-3">
+            <h1 class="text-base sm:text-lg font-extrabold text-slate-900">Kalender Fit Harian</h1>
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+              ${days
+                .map((iso) => {
+                  const hasPlan = !!state.calendar[iso];
+                  const active = iso === selected;
+                  return `
+                  <button data-cal-date="${iso}" type="button" class="cal-date-btn p-2 rounded-2xl border text-center transition ${
+                    active
+                      ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                      : 'bg-[#FAF9F6] text-slate-700 border-slate-200 hover:bg-indigo-50/50'
+                  }">
+                    <div class="text-[11px] font-bold">${formatIndoDate(iso)}</div>
+                    <div class="text-[10px] mt-0.5 ${active ? 'text-indigo-300' : hasPlan ? 'text-[#6366F1] font-bold' : 'text-slate-400'}">
+                      ${hasPlan ? 'Terjadwal' : 'Kosong'}
+                    </div>
+                  </button>
+                `;
+                })
+                .join('')}
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-[#FAF9F6] border border-slate-200/80 space-y-2 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-900">${formatIndoDate(selected)}</span>
+                ${
+                  plan
+                    ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                        plan.worn ? 'bg-emerald-100 text-emerald-800' : 'bg-indigo-50 text-[#6366F1]'
+                      }">${plan.worn ? 'Sudah Dipakai' : 'Terjadwal'}</span>`
+                    : ''
+                }
+              </div>
+              <p class="text-slate-600">
+                ${
+                  plan
+                    ? `Outfit: <strong>${escapeHtml(plan.lookbookTitle)}</strong>`
+                    : 'Belum ada outfit yang ditempel pada tanggal ini.'
+                }
+              </p>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button id="assignBuilderToDateBtn" type="button" class="btn-indigo px-3 py-2 rounded-xl text-xs font-bold">
+                  Tempel Fit Builder Saat Ini
+                </button>
+                ${
+                  plan
+                    ? `<button id="toggleWornDateBtn" type="button" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-800">
+                        ${plan.worn ? 'Batalkan Status Dipakai' : 'Tandai Sudah Dipakai'}
+                      </button>`
+                    : ''
+                }
+              </div>
+            </div>
+          </section>
+
+          <section class="lg:col-span-6 card-elevated p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Mode Capsule &amp; Packing</h2>
+                <p class="text-xs text-slate-500">Tujuan: ${escapeHtml(pack.destination)} (${pack.destinationTempC}°C, hujan ${pack.destinationRainProb}%)</p>
+              </div>
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-xl bg-indigo-50 text-[#6366F1]">
+                ~${combos} Variasi
+              </span>
+            </div>
+
+            <div class="space-y-1.5 max-h-60 overflow-y-auto no-scrollbar">
+              ${state.wardrobe.slice(0, 8).map((it) => {
+                const checked = packedSet.has(it.id);
+                return `
+                  <label class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-[#FAF9F6] border border-slate-200/70 text-xs cursor-pointer">
+                    <span class="flex items-center gap-2.5 min-w-0">
+                      <input data-pack-id="${it.id}" type="checkbox" ${checked ? 'checked' : ''} class="pack-check rounded text-[#6366F1]" />
+                      <span class="font-bold text-slate-800 truncate">${escapeHtml(it.name)}</span>
+                    </span>
+                    <span class="text-[11px] text-slate-500 shrink-0">${escapeHtml(it.category)}</span>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function bindCalendarEvents() {
+      document.querySelectorAll('.cal-date-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedDate = btn.dataset.calDate;
+          saveState();
+          renderCurrentView();
+        });
+      });
+
+      document.getElementById('assignBuilderToDateBtn')?.addEventListener('click', () => {
+        const dt = state.selectedDate || getTodayISO();
+        state.calendar[dt] = {
+          lookbookTitle: `Fit ${getActiveWeather().vibe}`,
+          slots: { ...state.builderSlots },
+          worn: false,
+        };
+        saveState();
+        renderCurrentView();
+        showToast(`Outfit ditempel ke ${formatIndoDate(dt)}`);
+      });
+
+      document.getElementById('toggleWornDateBtn')?.addEventListener('click', () => {
+        const dt = state.selectedDate || getTodayISO();
+        if (!state.calendar[dt]) return;
+        const nextWorn = !state.calendar[dt].worn;
+        state.calendar[dt].worn = nextWorn;
+        if (nextWorn) {
+          CATEGORIES.forEach((c) => {
+            const item = getItemById(state.calendar[dt].slots?.[c]);
+            if (item) item.wearCount = (item.wearCount || 0) + 1;
+          });
+        }
+        saveState();
+        renderCurrentView();
+        showToast(nextWorn ? 'Ditandai sudah dipakai & wear count diperbarui' : 'Status dipakai dibatalkan');
+      });
+
+      document.querySelectorAll('.pack-check').forEach((chk) => {
+        chk.addEventListener('change', () => {
+          const id = chk.dataset.packId;
+          const set = new Set(state.packing.packedIds || []);
+          if (chk.checked) set.add(id);
+          else set.delete(id);
+          state.packing.packedIds = Array.from(set);
+          saveState();
+          renderCurrentView();
+        });
+      });
+    }
+
+    /**
+     * Orders & Chat Summary View
+     */
+    function renderOrdersView() {
+      const chatEntries = Object.entries(state.chats || {});
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <section class="lg:col-span-7 card-elevated p-4 sm:p-5 space-y-3">
+            <h1 class="text-base sm:text-lg font-extrabold text-slate-900">Pesanan &amp; Escrow (${state.orders.length})</h1>
+            ${
+              state.orders.length === 0
+                ? `<p class="text-xs text-slate-500">Belum ada transaksi pesanan.</p>`
+                : `
+              <div class="space-y-2.5">
+                ${state.orders
+                  .map(
+                    (o) => `
+                  <div class="p-3.5 rounded-2xl bg-[#FAF9F6] border border-slate-200/80 text-xs space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-extrabold text-slate-900">${escapeHtml(o.id)} · ${escapeHtml(o.itemTitle)}</span>
+                      <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-[#6366F1]">${escapeHtml(o.status)}</span>
+                    </div>
+                    <div class="text-[11px] text-slate-500">
+                      Penjual: ${escapeHtml(o.sellerName)} · Resi: ${escapeHtml(o.resi)} · Total: <strong class="text-slate-800">${formatRupiah(o.amount)}</strong>
+                    </div>
+                    ${
+                      o.status === 'Dikirim'
+                        ? `<button data-complete-order="${o.id}" type="button" class="complete-order-btn mt-1 px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">
+                            Konfirmasi Diterima &amp; Cairkan Dana
+                          </button>`
+                        : ''
+                    }
+                  </div>
+                `
+                  )
+                  .join('')}
+              </div>
+            `
+            }
+          </section>
+
+          <section class="lg:col-span-5 card-elevated p-4 sm:p-5 space-y-3">
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Thread Chat &amp; Nawar</h2>
+            <div class="space-y-2">
+              ${chatEntries.map(([lstId, msgs]) => {
+                const lst = state.listings.find((l) => l.id === lstId);
+                const last = msgs[msgs.length - 1];
+                return `
+                  <button data-chat-listing="${lstId}" type="button" class="chat-listing-btn w-full p-3 rounded-2xl bg-[#FAF9F6] hover:bg-indigo-50/50 border border-slate-200/80 text-left">
+                    <div class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(lst?.title || lstId)}</div>
+                    <div class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHtml(last?.text || '')}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function bindOrdersEvents() {
+      document.querySelectorAll('.complete-order-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const ord = state.orders.find((o) => o.id === btn.dataset.completeOrder);
+          if (!ord) return;
+          ord.status = 'Selesai (Dana Cair)';
+          saveState();
+          renderCurrentView();
+          showToast(`Pesanan ${ord.id} selesai & dana dicairkan ke penjual`);
+        });
+      });
+
+      document.querySelectorAll('.chat-listing-btn').forEach((btn) => {
+        btn.addEventListener('click', () => openListingDetailModal(btn.dataset.chatListing));
+      });
+    }
+
+    /**
+     * Admin Moderation & Escrow Panel
+     */
+    function renderAdminView() {
+      const isAdmin = state.currentUser?.role === 'admin';
+      if (!isAdmin) {
+        return `
+          <div class="card-elevated p-6 text-center space-y-3 max-w-lg mx-auto">
+            <div class="text-2xl">🛡️</div>
+            <h1 class="text-base font-extrabold text-slate-900">Panel Admin Terbatas</h1>
+            <p class="text-xs text-slate-500">
+              Halaman moderasi listing, kontrol status pesanan/escrow, dan pengawasan akun hanya dapat diakses oleh akun dengan role <strong>Admin</strong>.
+            </p>
+            <button id="adminSwitchDemoBtn" type="button" class="btn-indigo px-4 py-2.5 rounded-2xl text-xs font-bold">
+              Masuk sebagai Demo Admin (Nadia Admin)
+            </button>
+          </div>
+        `;
+      }
+
+      const activeCount = state.listings.filter((l) => l.status === 'active').length;
+      const gmv = state.orders.reduce((acc, o) => acc + Number(o.amount || 0), 0);
+
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold text-slate-900">Panel Admin Fitchek</h1>
+            <p class="text-xs text-slate-500">Moderasi listing marketplace, pantau transaksi escrow, dan kelola status order</p>
+          </div>
+          <span class="text-xs font-bold px-3 py-1.5 rounded-full bg-indigo-50 text-[#6366F1] self-start">
+            Login: ${escapeHtml(state.currentUser.name)}
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="card-elevated p-3.5">
+            <div class="text-[11px] text-slate-500">Akun Terdaftar</div>
+            <div class="text-lg font-extrabold text-slate-900">${state.accounts.length}</div>
+          </div>
+          <div class="card-elevated p-3.5">
+            <div class="text-[11px] text-slate-500">Listing Aktif</div>
+            <div class="text-lg font-extrabold text-[#6366F1]">${activeCount}</div>
+          </div>
+          <div class="card-elevated p-3.5">
+            <div class="text-[11px] text-slate-500">Total Order</div>
+            <div class="text-lg font-extrabold text-slate-900">${state.orders.length}</div>
+          </div>
+          <div class="card-elevated p-3.5">
+            <div class="text-[11px] text-slate-500">Volume Transaksi</div>
+            <div class="text-lg font-extrabold text-emerald-700">${formatRupiah(gmv)}</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <section class="lg:col-span-6 card-elevated p-4 space-y-2.5">
+            <h2 class="text-sm font-extrabold text-slate-900">Moderasi Listing (${state.listings.length})</h2>
+            <div class="space-y-2">
+              ${state.listings
+                .map(
+                  (l) => `
+                <div class="p-3 rounded-2xl bg-[#FAF9F6] border border-slate-200/80 flex items-center justify-between gap-2 text-xs">
+                  <div class="min-w-0">
+                    <div class="font-bold text-slate-900 truncate">${escapeHtml(l.title)}</div>
+                    <div class="text-[11px] text-slate-500">${escapeHtml(l.sellerUsername)} · ${formatRupiah(l.price)} · Status: <strong>${escapeHtml(l.status)}</strong></div>
+                  </div>
+                  <button data-toggle-lst="${l.id}" type="button" class="toggle-lst-btn shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-bold ${
+                    l.status === 'active'
+                      ? 'bg-amber-100 text-amber-900'
+                      : 'bg-emerald-100 text-emerald-900'
+                  }">
+                    ${l.status === 'active' ? 'Sembunyikan' : 'Aktifkan'}
+                  </button>
+                </div>
+              `
+                )
+                .join('')}
+            </div>
+          </section>
+
+          <section class="lg:col-span-6 card-elevated p-4 space-y-2.5">
+            <h2 class="text-sm font-extrabold text-slate-900">Kontrol Pesanan &amp; Escrow (${state.orders.length})</h2>
+            <div class="space-y-2">
+              ${state.orders
+                .map(
+                  (o) => `
+                <div class="p-3 rounded-2xl bg-[#FAF9F6] border border-slate-200/80 flex items-center justify-between gap-2 text-xs">
+                  <div class="min-w-0">
+                    <div class="font-bold text-slate-900 truncate">${escapeHtml(o.id)} · ${escapeHtml(o.itemTitle)}</div>
+                    <div class="text-[11px] text-slate-500">${escapeHtml(o.buyerName)} → ${escapeHtml(o.sellerName)} · ${formatRupiah(o.amount)}</div>
+                  </div>
+                  <select data-admin-ord="${o.id}" class="admin-ord-select border border-slate-200 rounded-xl px-2 py-1.5 text-xs bg-white font-semibold">
+                    ${['Menunggu Pembayaran', 'Dikemas', 'Dikirim', 'Selesai (Dana Cair)', 'Komplain / Refund']
+                      .map((st) => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`)
+                      .join('')}
+                  </select>
+                </div>
+              `
+                )
+                .join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function bindAdminEvents() {
+      document.getElementById('adminSwitchDemoBtn')?.addEventListener('click', () => {
+        state.currentUser = DEMO_ACCOUNTS[1];
+        saveState();
+        renderChromeStatus();
+        renderCurrentView();
+        showToast('Masuk sebagai Demo Admin (Nadia Admin)');
+      });
+
+      document.querySelectorAll('.toggle-lst-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const lst = state.listings.find((l) => l.id === btn.dataset.toggleLst);
+          if (!lst) return;
+          lst.status = lst.status === 'active' ? 'hidden' : 'active';
+          saveState();
+          renderChromeStatus();
+          renderCurrentView();
+          showToast(`Status listing "${lst.title}" diubah menjadi ${lst.status}`);
+        });
+      });
+
+      document.querySelectorAll('.admin-ord-select').forEach((sel) => {
+        sel.addEventListener('change', (e) => {
+          const ord = state.orders.find((o) => o.id === sel.dataset.adminOrd);
+          if (!ord) return;
+          ord.status = e.target.value;
+          saveState();
+          renderCurrentView();
+          showToast(`Status ${ord.id} diperbarui: ${ord.status}`);
+        });
+      });
+    }
+
+    /**
+     * Client-side image compression helper for camera/gallery uploads
+     */
+    function compressImageFile(file, maxDim = 640, quality = 0.72) {
+      return new Promise((resolve) => {
+        if (!file || !file.type.startsWith('image/')) {
+          resolve('');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+            const w = Math.max(1, Math.round((img.width || 1) * scale));
+            const h = Math.max(1, Math.round((img.height || 1) * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+              resolve(String(ev.target?.result || ''));
+              return;
+            }
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = () => resolve(String(ev.target?.result || ''));
+          img.src = String(ev.target?.result || '');
+        };
+        reader.onerror = () => resolve('');
+        reader.readAsDataURL(file);
+      });
+    }
+
+    /**
+     * Add New Wardrobe Item Modal (with optional instant listing for sale)
+     */
+    function openAddItemModal() {
+      let uploadedPhotoUrl = '';
+      const colorOptions = Object.keys(COLOR_PALETTES);
+
+      openModal(`
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">Tambah Baju ke Lemari</h2>
+            <p class="text-[11px] text-slate-500">Foto otomatis dikompres agar ringan &amp; tersimpan di perangkat</p>
+          </div>
+          <button id="closeModalBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+        </div>
+
+        <form id="addWardrobeForm" class="space-y-3 text-xs">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Foto Baju (Kamera / Galeri)</label>
+            <input id="itemPhotoInput" type="file" accept="image/*" capture="environment" class="w-full text-xs border border-slate-200 rounded-xl p-2 bg-[#FAF9F6]" />
+            <div id="itemPhotoPreview" class="mt-2 hidden items-center gap-2.5">
+              <img id="itemPhotoImg" src="" alt="Preview baju" class="w-14 h-14 rounded-xl object-cover border border-slate-200" />
+              <span class="text-[11px] text-emerald-700 font-semibold">Foto siap dipakai</span>
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Nama Item</label>
+            <input id="itemNameInput" type="text" required placeholder="Contoh: Kemeja Flanel Kotak Navy" class="w-full border border-slate-200 rounded-xl px-3 py-2" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Kategori</label>
+              <select id="itemCatInput" class="w-full border border-slate-200 rounded-xl px-3 py-2 bg-white">
+                ${CATEGORIES.map((c) => `<option value="${c}">${c}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Warna Utama</label>
+              <select id="itemColorInput" class="w-full border border-slate-200 rounded-xl px-3 py-2 bg-white">
+                ${colorOptions.map((col) => `<option value="${col}">${col}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Ukuran</label>
+              <input id="itemSizeInput" type="text" value="L" class="w-full border border-slate-200 rounded-xl px-2.5 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Bahan</label>
+              <input id="itemFabricInput" type="text" value="Katun" class="w-full border border-slate-200 rounded-xl px-2.5 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Kondisi</label>
+              <select id="itemCondInput" class="w-full border border-slate-200 rounded-xl px-2.5 py-2 bg-white">
+                <option value="Like New">Like New</option>
+                <option value="Good Condition">Good Condition</option>
+                <option value="Preloved">Preloved</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Vibe / Acara</label>
+            <input id="itemVibeInput" type="text" value="${escapeHtml(getActiveWeather().vibe)}" class="w-full border border-slate-200 rounded-xl px-3 py-2" />
+          </div>
+
+          <label class="flex items-center gap-2 p-2.5 rounded-2xl bg-[#FAF9F6] border border-slate-200/80 cursor-pointer">
+            <input id="alsoSellCheckbox" type="checkbox" class="rounded text-[#6366F1]" />
+            <span class="font-semibold text-slate-700">Pasang juga di Marketplace (Jual Preloved)</span>
+          </label>
+
+          <div id="quickSellPriceWrap" class="hidden">
+            <label class="block font-bold text-slate-700 mb-1">Harga Jual (Rp)</label>
+            <input id="quickSellPriceInput" type="number" min="5000" step="1000" placeholder="Contoh: 65000" class="w-full border border-slate-200 rounded-xl px-3 py-2" />
+          </div>
+
+          <button type="submit" class="btn-indigo w-full py-2.5 rounded-2xl font-bold">
+            Simpan ke Lemari
+          </button>
+        </form>
+      `);
+
+      document.getElementById('itemPhotoInput')?.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        uploadedPhotoUrl = await compressImageFile(file);
+        const wrap = document.getElementById('itemPhotoPreview');
+        const img = document.getElementById('itemPhotoImg');
+        if (uploadedPhotoUrl && wrap && img) {
+          img.src = uploadedPhotoUrl;
+          wrap.classList.remove('hidden');
+          wrap.classList.add('flex');
+        }
+      });
+
+      document.getElementById('alsoSellCheckbox')?.addEventListener('change', (e) => {
+        const priceWrap = document.getElementById('quickSellPriceWrap');
+        if (priceWrap) priceWrap.classList.toggle('hidden', !e.target.checked);
+      });
+
+      document.getElementById('addWardrobeForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('itemNameInput').value.trim();
+        if (!name) return;
+        const category = document.getElementById('itemCatInput').value;
+        const color = document.getElementById('itemColorInput').value;
+        const size = document.getElementById('itemSizeInput').value.trim() || 'L';
+        const fabric = document.getElementById('itemFabricInput').value.trim() || 'Katun';
+        const condition = document.getElementById('itemCondInput').value;
+        const vibe = document.getElementById('itemVibeInput').value.trim() || 'Kampus & Hangout';
+        const alsoSell = !!document.getElementById('alsoSellCheckbox')?.checked;
+        const sellPrice = Math.max(5000, Number(document.getElementById('quickSellPriceInput')?.value) || 65000);
+
+        const newItem = {
+          id: 'item-' + Date.now(),
+          ownerId: state.currentUser?.id || 'u-raka',
+          name,
+          category,
+          color,
+          fabric,
+          size,
+          condition,
+          vibe,
+          wearCount: 0,
+          favorite: false,
+          forSale: alsoSell,
+          photoUrl: uploadedPhotoUrl,
+        };
+
+        state.wardrobe.unshift(newItem);
+        state.builderSlots[category] = newItem.id;
+
+        if (alsoSell) {
+          const seller = state.currentUser || DEMO_ACCOUNTS[0];
+          state.listings.unshift({
+            id: 'lst-' + Date.now(),
+            sellerId: seller.id,
+            sellerName: seller.name,
+            sellerUsername: seller.username,
+            type: 'single',
+            title: name,
+            category,
+            color,
+            size,
+            condition,
+            vibe,
+            price: sellPrice,
+            negotiable: true,
+            defectNote: `Item dari lemari ${seller.name} (${condition}).`,
+            status: 'active',
+            photoUrl: uploadedPhotoUrl,
+            setItems: [],
+          });
+        }
+
+        saveState();
+        closeModal();
+        renderChromeStatus();
+        renderCurrentView();
+        showToast(alsoSell ? `"${name}" disimpan & dipasang di Marketplace` : `"${name}" ditambahkan ke lemari`);
+      });
+    }
+
+    /**
+     * Sell Single Wardrobe Item or Full Outfit Set Modal
+     */
+    function openSellModal({ type = 'single', item = null } = {}) {
+      if (!requireLogin('memasang jualan di Marketplace')) return;
+      const seller = state.currentUser;
+      const isSet = type === 'set';
+
+      const setBreakdown = CATEGORIES.map((cat) => {
+        const picked = getItemById(state.builderSlots[cat]);
+        return picked ? `${cat}: ${picked.name} (${picked.color})` : null;
+      }).filter(Boolean);
+
+      const defaultTitle = isSet
+        ? `1 Set Fit ${getActiveWeather().vibe}`
+        : item?.name || state.wardrobe[0]?.name || 'Item Preloved';
+      const defaultCategory = isSet ? 'Set Outfit' : item?.category || 'Atasan';
+      const defaultColor = isSet ? getItemById(state.builderSlots.Atasan)?.color || 'Cream' : item?.color || 'Cream';
+      const defaultSize = isSet ? 'Mix / L' : item?.size || 'L';
+      const defaultCondition = isSet ? 'Good Condition' : item?.condition || 'Good Condition';
+      const defaultPhoto = isSet ? '' : item?.photoUrl || '';
+
+      openModal(`
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">${isSet ? 'Jual 1 Set Fit ke Marketplace' : 'Jual Item Lemari'}</h2>
+            <p class="text-[11px] text-slate-500">Penjual: ${escapeHtml(seller.name)} (${escapeHtml(seller.username)})</p>
+          </div>
+          <button id="closeModalBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+        </div>
+
+        ${
+          isSet
+            ? `<div class="p-2.5 rounded-2xl bg-indigo-50/70 border border-indigo-100 text-[11px] text-slate-700 mb-3 space-y-0.5">
+                <div class="font-bold text-[#6366F1]">Isi Set Outfit Builder Saat Ini:</div>
+                ${setBreakdown.map((line) => `<div>• ${escapeHtml(line)}</div>`).join('')}
+              </div>`
+            : ''
+        }
+
+        <form id="sellListingForm" class="space-y-3 text-xs">
+          ${
+            !isSet
+              ? `<div>
+                  <label class="block font-bold text-slate-700 mb-1">Pilih Item dari Lemari</label>
+                  <select id="sellWardrobeSelect" class="w-full border border-slate-200 rounded-xl px-3 py-2 bg-white">
+                    ${state.wardrobe
+                      .map(
+                        (w) =>
+                          `<option value="${w.id}" ${item?.id === w.id ? 'selected' : ''}>${escapeHtml(w.name)} (${escapeHtml(w.category)} · ${escapeHtml(w.color)})</option>`
+                      )
+                      .join('')}
+                  </select>
+                </div>`
+              : ''
+          }
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Judul Listing</label>
+            <input id="sellTitleInput" type="text" required value="${escapeHtml(defaultTitle)}" class="w-full border border-slate-200 rounded-xl px-3 py-2" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Harga (Rp)</label>
+              <input id="sellPriceInput" type="number" required min="5000" step="1000" value="${isSet ? '165000' : '70000'}" class="w-full border border-slate-200 rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Kondisi</label>
+              <select id="sellCondInput" class="w-full border border-slate-200 rounded-xl px-3 py-2 bg-white">
+                <option value="Like New" ${defaultCondition === 'Like New' ? 'selected' : ''}>Like New</option>
+                <option value="Good Condition" ${defaultCondition === 'Good Condition' ? 'selected' : ''}>Good Condition</option>
+                <option value="Preloved" ${defaultCondition === 'Preloved' ? 'selected' : ''}>Preloved</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Catatan Kondisi / Minus Jujur</label>
+            <textarea id="sellNoteInput" rows="2" placeholder="Detail ukuran, bahan, atau catatan kondisi..." class="w-full border border-slate-200 rounded-xl px-3 py-2">${escapeHtml(
+              isSet ? setBreakdown.join(' · ') : 'Kondisi terawat dan siap kirim.'
+            )}</textarea>
+          </div>
+
+          <label class="flex items-center gap-2 text-xs text-slate-700">
+            <input id="sellNegoInput" type="checkbox" checked class="rounded text-[#6366F1]" />
+            <span>Buka fitur nego harga via chat</span>
+          </label>
+
+          <button type="submit" class="btn-primary w-full py-2.5 rounded-2xl font-bold">
+            Tayangkan ke Marketplace
+          </button>
+        </form>
+      `);
+
+      document.getElementById('sellWardrobeSelect')?.addEventListener('change', (e) => {
+        const picked = getItemById(e.target.value);
+        if (!picked) return;
+        const titleEl = document.getElementById('sellTitleInput');
+        if (titleEl) titleEl.value = picked.name;
+      });
+
+      document.getElementById('sellListingForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const chosenItem = !isSet
+          ? getItemById(document.getElementById('sellWardrobeSelect')?.value) || item
+          : null;
+        const title = document.getElementById('sellTitleInput').value.trim();
+        const price = Math.max(5000, Number(document.getElementById('sellPriceInput').value) || 50000);
+        const condition = document.getElementById('sellCondInput').value;
+        const defectNote = document.getElementById('sellNoteInput').value.trim() || 'Siap kirim.';
+        const negotiable = !!document.getElementById('sellNegoInput')?.checked;
+
+        if (chosenItem) chosenItem.forSale = true;
+
+        const listing = {
+          id: 'lst-' + Date.now(),
+          sellerId: seller.id,
+          sellerName: seller.name,
+          sellerUsername: seller.username,
+          type: isSet ? 'set' : 'single',
+          title: title || defaultTitle,
+          category: isSet ? 'Set Outfit' : chosenItem?.category || defaultCategory,
+          color: isSet ? defaultColor : chosenItem?.color || defaultColor,
+          size: isSet ? defaultSize : chosenItem?.size || defaultSize,
+          condition,
+          vibe: getActiveWeather().vibe,
+          price,
+          negotiable,
+          defectNote,
+          status: 'active',
+          photoUrl: isSet ? '' : chosenItem?.photoUrl || defaultPhoto,
+          setItems: isSet
+            ? CATEGORIES.map((c) => {
+                const it = getItemById(state.builderSlots[c]);
+                return it ? { category: c, name: it.name, color: it.color } : null;
+              }).filter(Boolean)
+            : [],
+        };
+
+        state.listings.unshift(listing);
+        saveState();
+        closeModal();
+        renderChromeStatus();
+        setActiveTab('marketplace');
+        showToast(`"${listing.title}" berhasil tayang di Marketplace`);
+      });
+    }
+
+    /**
+     * Auth, Location/Weather & PWA Install Modals
+     */
+    function openAuthModal() {
+      openModal(`
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-base font-extrabold text-slate-900">Akun &amp; Peran Fitchek</h2>
+          <button id="closeModalBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+        </div>
+
+        ${
+          state.currentUser
+            ? `
+          <div class="p-3.5 rounded-2xl bg-[#FAF9F6] border border-slate-200/80 mb-3 text-xs space-y-1">
+            <div class="font-extrabold text-sm text-slate-900">${escapeHtml(state.currentUser.name)}</div>
+            <div class="text-slate-500">${escapeHtml(state.currentUser.email)} · Role: <strong>${escapeHtml(state.currentUser.role)}</strong></div>
+          </div>
+          <button id="logoutAccountBtn" type="button" class="w-full py-2.5 rounded-2xl border border-rose-200 bg-rose-50 text-rose-700 text-xs font-bold mb-4">
+            Keluar dari Akun (Mode Tamu)
+          </button>
+        `
+            : `<p class="text-xs text-slate-500 mb-3">Pilih akun demo instan atau masuk dengan email di bawah ini.</p>`
+        }
+
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Login Instan Akun Demo</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4">
+          <button id="demoUserLoginBtn" type="button" class="p-3 rounded-2xl border border-slate-200 hover:border-indigo-300 bg-white text-left text-xs">
+            <div class="font-extrabold text-slate-900">Demo User</div>
+            <div class="text-[11px] text-slate-500">Raka Pratama (@rakafit)</div>
+          </button>
+          <button id="demoAdminLoginBtn" type="button" class="p-3 rounded-2xl border border-slate-200 hover:border-indigo-300 bg-white text-left text-xs">
+            <div class="font-extrabold text-slate-900">Demo Admin</div>
+            <div class="text-[11px] text-slate-500">Nadia Admin (@nadia_admin)</div>
+          </button>
+        </div>
+
+        <form id="customLoginForm" class="space-y-2 text-xs border-t border-slate-100 pt-3">
+          <div class="font-bold text-slate-700">Masuk / Daftar Cepat</div>
+          <input id="loginNameInput" type="text" placeholder="Nama lengkap (opsional)" class="w-full border border-slate-200 rounded-xl px-3 py-2" />
+          <input id="loginEmailInput" type="email" required placeholder="email@contoh.com" class="w-full border border-slate-200 rounded-xl px-3 py-2" />
+          <button type="submit" class="btn-primary w-full py-2.5 rounded-2xl font-bold">
+            Lanjutkan ke Fitchek
+          </button>
+        </form>
+      `);
+
+      document.getElementById('demoUserLoginBtn')?.addEventListener('click', () => {
+        state.currentUser = DEMO_ACCOUNTS[0];
+        saveState();
+        closeModal();
+        renderChromeStatus();
+        renderCurrentView();
+        showToast('Masuk sebagai Demo User (Raka Pratama)');
+      });
+
+      document.getElementById('demoAdminLoginBtn')?.addEventListener('click', () => {
+        state.currentUser = DEMO_ACCOUNTS[1];
+        saveState();
+        closeModal();
+        renderChromeStatus();
+        renderCurrentView();
+        showToast('Masuk sebagai Demo Admin (Nadia Admin)');
+      });
+
+      document.getElementById('logoutAccountBtn')?.addEventListener('click', () => {
+        state.currentUser = null;
+        if (state.activeTab === 'admin') state.activeTab = 'home';
+        saveState();
+        closeModal();
+        renderChromeStatus();
+        renderCurrentView();
+        showToast('Berhasil keluar ke Mode Tamu');
+      });
+
+      document.getElementById('customLoginForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('loginEmailInput').value.trim();
+        if (!email) return;
+        const name = document.getElementById('loginNameInput').value.trim() || email.split('@')[0];
+        const handle = '@' + name.toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 14);
+        const newUser = {
+          id: 'u-' + Date.now(),
+          name,
+          username: handle || '@member',
+          email,
+          role: 'user',
+          vibe: getActiveWeather().vibe,
+          city: state.location?.city || 'Sidanegara, Cilacap',
+        };
+        state.currentUser = newUser;
+        if (!state.accounts.some((a) => a.email === email)) {
+          state.accounts.push(newUser);
+        }
+        saveState();
+        closeModal();
+        renderChromeStatus();
+        renderCurrentView();
+        showToast(`Selamat datang, ${name}`);
+      });
+    }
+
+    function openLocationModal() {
+      const currentWeather = getActiveWeather();
+      openModal(`
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">Lokasi &amp; Cuaca Adaptif</h2>
+            <p class="text-[11px] text-slate-500">Aktif: ${escapeHtml(currentWeather.city)} · ${currentWeather.tempC}°C (${escapeHtml(currentWeather.source)})</p>
+          </div>
+          <button id="closeModalBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+        </div>
+
+        <button id="gpsLocateBtn" type="button" class="btn-indigo w-full py-2.5 rounded-2xl text-xs font-bold mb-3 flex items-center justify-center gap-1.5">
+          <span>📍</span>
+          <span>Gunakan Lokasi Saya (GPS)</span>
+        </button>
+
+        <div class="flex gap-2 mb-3">
+          <input id="citySearchInput" type="text" placeholder="Cari nama kota (misal: Semarang, Solo, Malang)..." class="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-xs" />
+          <button id="citySearchBtn" type="button" class="btn-primary px-3.5 py-2 rounded-xl text-xs font-bold">Cari</button>
+        </div>
+
+        <div id="citySearchResults" class="space-y-1.5 mb-3"></div>
+
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Pilihan Kota Cepat</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          ${LOCATION_PRESETS.map(
+            (p) => `
+            <button data-preset-id="${p.id}" type="button" class="preset-loc-btn p-2.5 rounded-2xl border border-slate-200 hover:border-indigo-300 bg-[#FAF9F6] text-left flex items-center justify-between gap-2 text-xs">
+              <div class="min-w-0">
+                <div class="font-bold text-slate-900 truncate">${p.icon} ${escapeHtml(p.city)}</div>
+                <div class="text-[10px] text-slate-500">${escapeHtml(p.condition)}</div>
+              </div>
+              <span class="font-extrabold text-[#6366F1] shrink-0">${p.tempC}°C</span>
+            </button>
+          `
+          ).join('')}
+        </div>
+      `);
+
+      document.getElementById('gpsLocateBtn')?.addEventListener('click', useBrowserGeolocation);
+
+      const runCitySearch = async () => {
+        const q = document.getElementById('citySearchInput')?.value || '';
+        const box = document.getElementById('citySearchResults');
+        if (!box) return;
+        box.innerHTML = `<div class="text-[11px] text-slate-400">Mencari kota...</div>`;
+        const matches = await searchCityLocations(q);
+        if (matches.length === 0) {
+          box.innerHTML = `<div class="text-[11px] text-slate-400">Kota tidak ditemukan.</div>`;
+          return;
+        }
+        box.innerHTML = matches
+          .map(
+            (m, i) => `
+          <button data-search-idx="${i}" type="button" class="search-loc-btn w-full p-2.5 rounded-xl bg-indigo-50/70 hover:bg-indigo-100 text-left text-xs font-bold text-slate-900 flex items-center justify-between">
+            <span>${m.icon} ${escapeHtml(m.city)} <span class="font-normal text-slate-500">(${escapeHtml(m.region)})</span></span>
+            <span class="text-[#6366F1]">Pilih</span>
+          </button>
+        `
+          )
+          .join('');
+
+        box.querySelectorAll('.search-loc-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const chosen = matches[Number(btn.dataset.searchIdx)];
+            if (!chosen) return;
+            const rec = await fetchLiveWeatherForLocation(chosen, true);
+            closeModal();
+            showToast(`Lokasi diubah ke ${rec.city} (${rec.tempC}°C)`);
+          });
+        });
+      };
+
+      document.getElementById('citySearchBtn')?.addEventListener('click', runCitySearch);
+      document.getElementById('citySearchInput')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          runCitySearch();
+        }
+      });
+
+      document.querySelectorAll('.preset-loc-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const preset = LOCATION_PRESETS.find((x) => x.id === btn.dataset.presetId);
+          if (!preset) return;
+          const rec = await fetchLiveWeatherForLocation(preset, true);
+          closeModal();
+          showToast(`Cuaca diperbarui ke ${rec.city} (${rec.tempC}°C)`);
+        });
+      });
+    }
+
+    function openInstallModal() {
+      openModal(`
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-base font-extrabold text-slate-900">Pasang Fitchek PWA</h2>
+          <button id="closeModalBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+        </div>
+        <p class="text-xs text-slate-600 leading-relaxed mb-3">
+          Fitchek mendukung akses layar utama (<strong>Add to Home Screen</strong>) dan menyimpan lemari, lookbook, jadwal, serta cache cuaca secara lokal agar tetap bisa dibuka saat offline.
+        </p>
+        <ul class="text-xs text-slate-600 space-y-1.5 bg-[#FAF9F6] p-3 rounded-2xl border border-slate-200/80 mb-4">
+          <li>• <strong>Android / Chrome:</strong> Buka menu browser (⋮) → <em>Install app</em> atau <em>Tambahkan ke Layar Utama</em>.</li>
+          <li>• <strong>iPhone / Safari:</strong> Tekan ikon <em>Share</em> → <em>Add to Home Screen</em>.</li>
+        </ul>
+        <button id="confirmInstallDemoBtn" type="button" class="btn-indigo w-full py-2.5 rounded-2xl text-xs font-bold">
+          ${state.pwaInstalled ? 'Status: Sudah Terpasang di Perangkat' : 'Tandai Fitchek Terpasang'}
+        </button>
+      `);
+
+      document.getElementById('confirmInstallDemoBtn')?.addEventListener('click', () => {
+        state.pwaInstalled = true;
+        saveState();
+        renderChromeStatus();
+        closeModal();
+        showToast('Fitchek ditandai siap dipakai sebagai PWA');
+      });
+    }
+
+    function renderCurrentView() {
+      const container = document.getElementById('mainContent');
+      if (!container) return;
+
+      switch (state.activeTab) {
+        case 'wardrobe':
+          container.innerHTML = renderWardrobeView();
+          bindWardrobeEvents();
+          break;
+        case 'builder':
+          container.innerHTML = renderBuilderView();
+          bindBuilderEvents();
+          break;
+        case 'marketplace':
+          container.innerHTML = renderMarketplaceView();
+          bindMarketplaceEvents();
+          break;
+        case 'calendar':
+          container.innerHTML = renderCalendarView();
+          bindCalendarEvents();
+          break;
+        case 'orders':
+          container.innerHTML = renderOrdersView();
+          bindOrdersEvents();
+          break;
+        case 'admin':
+          container.innerHTML = renderAdminView();
+          bindAdminEvents();
+          break;
+        case 'home':
+        default:
+          container.innerHTML = renderHomeView();
+          bindHomeEvents();
+          break;
+      }
+    }
+
+    /**
+     * Registers an inline Web App Manifest & lightweight Service Worker when supported over HTTP(S).
+     */
+    function setupInlinePwa() {
+      try {
+        const manifestData = {
+          name: 'Fitchek PWA',
+          short_name: 'Fitchek',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#FAF9F6',
+          theme_color: '#0F172A',
+          description: 'Daily outfit fitchek, capsule planner, and peer-to-peer preloved marketplace.',
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        let link = document.querySelector('link[rel="manifest"]');
+        if (!link) {
+          link = document.createElement('link');
+          link.rel = 'manifest';
+          document.head.appendChild(link);
+        }
+        link.href = manifestUrl;
+
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+          const swCode = `
+            self.addEventListener('install', (event) => {
+              self.skipWaiting();
+            });
+            self.addEventListener('activate', (event) => {
+              event.waitUntil(self.clients.claim());
+            });
+            self.addEventListener('fetch', () => {});
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        }
+      } catch (_) {}
+    }
+
+    /**
+     * Boot
+     */
+    document.addEventListener('DOMContentLoaded', () => {
+      setupInlinePwa();
+
+      document.querySelectorAll('.nav-tab, .sidebar-tab').forEach((btn) => {
+        btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+      });
+
+      window.addEventListener('resize', renderChromeStatus);
+
+      document.getElementById('openLocationBtn')?.addEventListener('click', openLocationModal);
+
+      document.getElementById('offlineToggleBtn')?.addEventListener('click', () => {
+        state.isOffline = !state.isOffline;
+        saveState();
+        renderChromeStatus();
+        renderCurrentView();
+        showToast(state.isOffline ? 'Mode Offline aktif: memakai cache cuaca & data lokal' : 'Kembali Online');
+      });
+
+      document.getElementById('cartOpenBtn')?.addEventListener('click', () => {
+        if (!requireLogin('membuka keranjang belanja')) return;
+        openCartModal();
+      });
+
+      document.getElementById('authHeaderBtn')?.addEventListener('click', openAuthModal);
+      document.getElementById('installModalBtn')?.addEventListener('click', openInstallModal);
+      document.getElementById('quickAddFab')?.addEventListener('click', openAddItemModal);
+      document.getElementById('sidebarAddItemBtn')?.addEventListener('click', openAddItemModal);
+
+      document.getElementById('modalOverlay')?.addEventListener('click', (e) => {
+        if (e.target.id === 'modalOverlay') closeModal();
+      });
+
+      setActiveTab(state.activeTab || 'home');
+      fetchLiveWeatherForLocation(state.location || LOCATION_PRESETS[0], true);
+    });
+  </script>
+</body>
+</html>
